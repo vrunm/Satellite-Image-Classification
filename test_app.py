@@ -11,4 +11,7 @@ for name in CLASSES:
     assert not app.exception, app.exception
     assert app.subheader[0].value.startswith(name.replace("_", " ")), (name, app.subheader[0].value)
     print(name, "->", app.subheader[0].value)
+app.sidebar.radio[0].set_value("Model results").run()
+assert not app.exception, app.exception
+assert len(app.metric) == 2 and len(app.dataframe) == 2
 print("ok")
