@@ -1,0 +1,42 @@
+name: Train land cover model
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [trained-model]
+    paths:
+      - landcover.py
+      - test_landcover.py
+      - training/train.py
+      - training/requirements-train.txt
+      - .github/workflows/train.yml
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r training/requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest test_landcover.py -q
+      - run: python training/train.py --out artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landcover-model
+          path: artifacts/
+      - name: Commit the model for the app
+        run: |
+          mkdir -p model
+          cp artifacts/landcover.onnx model/landcover.onnx
+          cp artifacts/metrics.json model/landcover_metrics.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f model/landcover.onnx model/landcover_metrics.json
+          git diff --cached --quiet || git commit -m "Add trained land cover model and metrics"
+          git push
