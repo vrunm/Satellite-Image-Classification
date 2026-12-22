@@ -12,6 +12,7 @@ from rasterio.errors import RasterioError
 from streamlit_folium import st_folium
 
 import geocode
+import places
 import satellite
 from landcover import CLASSES, LABELS, to_array
 
@@ -56,8 +57,24 @@ def fetch_chip(lat, lon):
     return satellite.fetch_chip(lat, lon)
 
 
-def map_page():
-    st.write("Search for a place, then click the map to classify the 640 m square around that point.")
+@st.cache_resource(show_spinner="Loading major places (first time only)...")
+def load_places():
+    return places.load()
+
+
+def zoom_for(box):
+    south, west, north, east = box
+    span = max(east - west, (north - south) * 2, 0.01)
+    return max(2, min(13, int(math.log2(360 / span)) + 1))
+
+
+def view_of(box, point=None):
+    south, west, north, east = box
+    return (point or ((south + north) / 2, (west + east) / 2)), zoom_for(box)
+
+
+def search_picker():
+    """Returns (center, zoom, geometries) for a searched place, or None."""
     with st.form("search"):
         query = st.text_input("Place", placeholder="Lake Geneva")
         if st.form_submit_button("Search") and query.strip():
@@ -68,16 +85,56 @@ def map_page():
             except requests.RequestException:
                 st.session_state.places = []
                 st.error("Search is unavailable right now. You can still click the map.")
+    found = st.session_state.get("places")
+    if not found:
+        return None
+    place = st.selectbox("Matches", found, format_func=lambda p: p["name"])
+    st.caption("Search results © OpenStreetMap contributors")
+    center, zoom = view_of(place["bounds"], (place["lat"], place["lon"]))
+    return center, zoom, [place["geometry"]] if place["geometry"] else []
 
-    center, zoom = (48.8566, 2.3522), 5
-    places = st.session_state.get("places")
-    if places:
-        place = st.selectbox("Matches", places, format_func=lambda p: p["name"])
-        center, zoom = (place["lat"], place["lon"]), 13
-        st.caption("Search results © OpenStreetMap contributors")
 
+def browse_picker():
+    """Returns (center, zoom, geometries) for a place from the list, or None."""
+    try:
+        major = load_places()
+    except requests.RequestException:
+        st.error("The list of places could not be loaded. Try search instead.")
+        return None
+    first, second = st.columns(2)
+    kind = first.selectbox("Type of place", list(major))
+    name = second.selectbox(f"Place ({len(major[kind])})", list(major[kind]), index=None,
+                            placeholder="Choose or type a name")
+    st.caption("Places and outlines from Natural Earth")
+    if not name:
+        return None
+    geometries = major[kind][name]
+    box = places.bounds(geometries)
+    center, zoom = view_of(box)
+    if box[0] == box[2] and box[1] == box[3]:  # a single point
+        zoom = 10
+    return center, zoom, geometries
+
+
+def map_page():
+    st.write("Find a place, then click the map to classify the 640 m square around that point.")
+    how = st.radio("Find a place by", ["Search", "Browse major places"], horizontal=True)
+    chosen = search_picker() if how == "Search" else browse_picker()
+    center, zoom, shapes = chosen or ((48.8566, 2.3522), 5, [])
+
+    if st.session_state.get("view") != (center, zoom):  # moved to another place
+        st.session_state.view = (center, zoom)
+        st.session_state.pop("point", None)
     point = st.session_state.get("point")
     marker = folium.FeatureGroup()
+    for geometry in shapes:
+        if geometry["type"] != "Point":
+            folium.GeoJson(geometry, interactive=False, style_function=lambda _: {
+                "color": "#B45309", "weight": 3, "fillOpacity": 0.1}).add_to(marker)
+        else:
+            lon, lat = geometry["coordinates"][:2]
+            folium.CircleMarker((lat, lon), radius=8, color="#B45309",
+                                interactive=False).add_to(marker)
     if point:
         lat, lon = point
         dlat = 320 / 111_320
@@ -88,7 +145,9 @@ def map_page():
                         feature_group_to_add=marker, height=450, use_container_width=True,
                         returned_objects=["last_clicked"], key="map")
     last = (clicked or {}).get("last_clicked")
-    if last:
+    # The map keeps reporting its last click, so act only on a new one.
+    if last and last != st.session_state.get("last_click"):
+        st.session_state.last_click = last
         new = (round(last["lat"], 5), round(satellite.normalise_longitude(last["lng"]), 5))
         if new != point:
             st.session_state.point = new

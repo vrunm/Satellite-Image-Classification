@@ -13,7 +13,7 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 
 ## Streamlit app
 
-- **Map:** search for a place, click the map, and the app classifies the 640 m square around that point from a recent summer Sentinel-2 image.
+- **Map:** search for any place, or browse major rivers, lakes, mountains, deserts, seas, islands, cities and more (from [Natural Earth](https://www.naturalearthdata.com)). The place is outlined on the map. Click the map, and the app classifies the 640 m square around that point from a recent summer Sentinel-2 image.
 - **Upload an image:** classify your own tile or one of the examples.
 - **Model results:** test metrics and the check on live imagery.
 
