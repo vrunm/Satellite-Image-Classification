@@ -1,0 +1,154 @@
+{
+  "model": "Xenova/clip-vit-base-patch32",
+  "file": "onnx/vision_model_quantized.onnx",
+  "prompts": [
+    "a satellite image of clouds.",
+    "a satellite image of a desert.",
+    "a satellite image of a forest.",
+    "a satellite image of water."
+  ],
+  "test_images": 1200,
+  "test_accuracy": 0.7883333333333333,
+  "test_recall_by_class": {
+    "cloudy": 0.7633333333333333,
+    "desert": 0.9533333333333334,
+    "green_area": 0.58,
+    "water": 0.8566666666666667
+  },
+  "test_confusion_matrix": [
+    [
+      229,
+      34,
+      2,
+      35
+    ],
+    [
+      12,
+      286,
+      1,
+      1
+    ],
+    [
+      3,
+      0,
+      174,
+      123
+    ],
+    [
+      42,
+      0,
+      1,
+      257
+    ]
+  ],
+  "validation": [
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.705
+    },
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.71
+    },
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.725
+    },
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.5675
+    },
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.5675
+    },
+    {
+      "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.73
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.48
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.5825
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.705
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.42
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.485
+    },
+    {
+      "model": "Xenova/siglip-base-patch16-224",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.615
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.55
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.8075
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.725
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "plain",
+      "val_accuracy": 0.6725
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "satellite",
+      "val_accuracy": 0.8175
+    },
+    {
+      "model": "Xenova/clip-vit-base-patch32",
+      "file": "onnx/vision_model_quantized.onnx",
+      "prompts": "detailed",
+      "val_accuracy": 0.78
+    }
+  ]
+}
