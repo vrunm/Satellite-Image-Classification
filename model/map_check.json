@@ -1,438 +1,166 @@
 {
-  "visual": {
-    "agree": 12,
-    "places": 20,
-    "results": [
-      {
-        "place": "Paris centre",
-        "date": "2026-11-13",
-        "expected": [
-          "Residential",
-          "Industrial"
-        ],
-        "predicted": "Industrial",
-        "score": 0.976,
-        "ok": true
-      },
-      {
-        "place": "Berlin Neukoelln",
-        "date": "2026-11-26",
-        "expected": [
-          "Residential"
-        ],
-        "predicted": "Residential",
-        "score": 0.954,
-        "ok": true
-      },
-      {
-        "place": "London Walthamstow",
-        "date": "2026-12-11",
-        "expected": [
-          "Residential"
-        ],
-        "predicted": "Residential",
-        "score": 0.988,
-        "ok": true
-      },
-      {
-        "place": "Madrid Chamberi",
-        "date": "2026-12-16",
-        "expected": [
-          "Residential",
-          "Industrial"
-        ],
-        "predicted": "Residential",
-        "score": 0.993,
-        "ok": true
-      },
-      {
-        "place": "Black Forest",
-        "date": "2026-11-14",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "Forest",
-        "score": 0.921,
-        "ok": true
-      },
-      {
-        "place": "Bialowieza forest",
-        "date": "2026-11-26",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.815,
-        "ok": false
-      },
-      {
-        "place": "Swedish forest",
-        "date": "2026-12-08",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.982,
-        "ok": false
-      },
-      {
-        "place": "Lake Geneva",
-        "date": "2026-10-15",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.999,
-        "ok": true
-      },
-      {
-        "place": "Lake Balaton",
-        "date": "2026-11-07",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 1.0,
-        "ok": true
-      },
-      {
-        "place": "North Sea",
-        "date": "2026-12-03",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.964,
-        "ok": true
-      },
-      {
-        "place": "Lake Vaenern",
-        "date": "2026-12-08",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.953,
-        "ok": true
-      },
-      {
-        "place": "Beauce fields",
-        "date": "2026-11-13",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.885,
-        "ok": false
-      },
-      {
-        "place": "Po valley fields",
-        "date": "2026-12-16",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "River",
-        "score": 0.999,
-        "ok": false
-      },
-      {
-        "place": "East Anglia fields",
-        "date": "2026-11-21",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "Residential",
-        "score": 1.0,
-        "ok": false
-      },
-      {
-        "place": "Friesland pasture",
-        "date": "2026-11-27",
-        "expected": [
-          "Pasture",
-          "AnnualCrop"
-        ],
-        "predicted": "Pasture",
-        "score": 0.555,
-        "ok": true
-      },
-      {
-        "place": "Rotterdam port",
-        "date": "2026-11-23",
-        "expected": [
-          "Industrial",
-          "SeaLake",
-          "River"
-        ],
-        "predicted": "Residential",
-        "score": 0.767,
-        "ok": false
-      },
-      {
-        "place": "Antwerp port",
-        "date": "2026-11-27",
-        "expected": [
-          "Industrial",
-          "River"
-        ],
-        "predicted": "Highway",
-        "score": 0.78,
-        "ok": false
-      },
-      {
-        "place": "Danube in Bulgaria",
-        "date": "2026-12-13",
-        "expected": [
-          "River"
-        ],
-        "predicted": "Residential",
-        "score": 0.97,
-        "ok": false
-      },
-      {
-        "place": "Jaen olive groves",
-        "date": "2026-12-13",
-        "expected": [
-          "PermanentCrop"
-        ],
-        "predicted": "PermanentCrop",
-        "score": 0.49,
-        "ok": true
-      },
-      {
-        "place": "Medoc vineyards",
-        "date": "2026-11-28",
-        "expected": [
-          "PermanentCrop"
-        ],
-        "predicted": "PermanentCrop",
-        "score": 0.962,
-        "ok": true
-      }
-    ]
-  },
-  "bands": {
-    "agree": 12,
-    "places": 20,
-    "results": [
-      {
-        "place": "Paris centre",
-        "date": "2026-11-13",
-        "expected": [
-          "Residential",
-          "Industrial"
-        ],
-        "predicted": "Industrial",
-        "score": 0.966,
-        "ok": true
-      },
-      {
-        "place": "Berlin Neukoelln",
-        "date": "2026-11-26",
-        "expected": [
-          "Residential"
-        ],
-        "predicted": "Residential",
-        "score": 0.958,
-        "ok": true
-      },
-      {
-        "place": "London Walthamstow",
-        "date": "2026-12-11",
-        "expected": [
-          "Residential"
-        ],
-        "predicted": "Residential",
-        "score": 0.982,
-        "ok": true
-      },
-      {
-        "place": "Madrid Chamberi",
-        "date": "2026-12-16",
-        "expected": [
-          "Residential",
-          "Industrial"
-        ],
-        "predicted": "Residential",
-        "score": 0.995,
-        "ok": true
-      },
-      {
-        "place": "Black Forest",
-        "date": "2026-11-14",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "Forest",
-        "score": 0.856,
-        "ok": true
-      },
-      {
-        "place": "Bialowieza forest",
-        "date": "2026-11-26",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.835,
-        "ok": false
-      },
-      {
-        "place": "Swedish forest",
-        "date": "2026-12-08",
-        "expected": [
-          "Forest"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.994,
-        "ok": false
-      },
-      {
-        "place": "Lake Geneva",
-        "date": "2026-10-15",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.999,
-        "ok": true
-      },
-      {
-        "place": "Lake Balaton",
-        "date": "2026-11-07",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 1.0,
-        "ok": true
-      },
-      {
-        "place": "North Sea",
-        "date": "2026-12-03",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.993,
-        "ok": true
-      },
-      {
-        "place": "Lake Vaenern",
-        "date": "2026-12-08",
-        "expected": [
-          "SeaLake"
-        ],
-        "predicted": "SeaLake",
-        "score": 0.942,
-        "ok": true
-      },
-      {
-        "place": "Beauce fields",
-        "date": "2026-11-13",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "HerbaceousVegetation",
-        "score": 0.887,
-        "ok": false
-      },
-      {
-        "place": "Po valley fields",
-        "date": "2026-12-16",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "River",
-        "score": 0.998,
-        "ok": false
-      },
-      {
-        "place": "East Anglia fields",
-        "date": "2026-11-21",
-        "expected": [
-          "AnnualCrop",
-          "PermanentCrop",
-          "Pasture"
-        ],
-        "predicted": "Residential",
-        "score": 0.999,
-        "ok": false
-      },
-      {
-        "place": "Friesland pasture",
-        "date": "2026-11-27",
-        "expected": [
-          "Pasture",
-          "AnnualCrop"
-        ],
-        "predicted": "Pasture",
-        "score": 0.597,
-        "ok": true
-      },
-      {
-        "place": "Rotterdam port",
-        "date": "2026-11-23",
-        "expected": [
-          "Industrial",
-          "SeaLake",
-          "River"
-        ],
-        "predicted": "Residential",
-        "score": 0.767,
-        "ok": false
-      },
-      {
-        "place": "Antwerp port",
-        "date": "2026-11-27",
-        "expected": [
-          "Industrial",
-          "River"
-        ],
-        "predicted": "Highway",
-        "score": 0.905,
-        "ok": false
-      },
-      {
-        "place": "Danube in Bulgaria",
-        "date": "2026-12-13",
-        "expected": [
-          "River"
-        ],
-        "predicted": "Residential",
-        "score": 0.944,
-        "ok": false
-      },
-      {
-        "place": "Jaen olive groves",
-        "date": "2026-12-13",
-        "expected": [
-          "PermanentCrop"
-        ],
-        "predicted": "PermanentCrop",
-        "score": 0.456,
-        "ok": true
-      },
-      {
-        "place": "Medoc vineyards",
-        "date": "2026-11-28",
-        "expected": [
-          "PermanentCrop"
-        ],
-        "predicted": "PermanentCrop",
-        "score": 0.982,
-        "ok": true
-      }
-    ]
-  }
+  "agree": 15,
+  "places": 20,
+  "results": [
+    {
+      "place": "Paris centre",
+      "date": "2026-08-12",
+      "expected": "Residential, Industrial",
+      "predicted": "Industrial",
+      "score": 0.995,
+      "ok": true
+    },
+    {
+      "place": "Berlin Neukoelln",
+      "date": "2026-08-27",
+      "expected": "Residential",
+      "predicted": "Residential",
+      "score": 0.997,
+      "ok": true
+    },
+    {
+      "place": "London Walthamstow",
+      "date": "2026-05-25",
+      "expected": "Residential",
+      "predicted": "Residential",
+      "score": 0.981,
+      "ok": true
+    },
+    {
+      "place": "Madrid Chamberi",
+      "date": "2026-09-14",
+      "expected": "Residential, Industrial",
+      "predicted": "Residential",
+      "score": 0.998,
+      "ok": true
+    },
+    {
+      "place": "Black Forest",
+      "date": "2026-08-13",
+      "expected": "Forest",
+      "predicted": "Forest",
+      "score": 0.749,
+      "ok": true
+    },
+    {
+      "place": "Bialowieza forest",
+      "date": "2026-07-26",
+      "expected": "Forest",
+      "predicted": "Forest",
+      "score": 0.991,
+      "ok": true
+    },
+    {
+      "place": "Swedish forest",
+      "date": "2026-07-14",
+      "expected": "Forest",
+      "predicted": "HerbaceousVegetation",
+      "score": 0.983,
+      "ok": false
+    },
+    {
+      "place": "Lake Geneva",
+      "date": "2026-09-22",
+      "expected": "SeaLake",
+      "predicted": "SeaLake",
+      "score": 0.999,
+      "ok": true
+    },
+    {
+      "place": "Lake Balaton",
+      "date": "2026-09-08",
+      "expected": "SeaLake",
+      "predicted": "SeaLake",
+      "score": 1.0,
+      "ok": true
+    },
+    {
+      "place": "North Sea",
+      "date": "2026-09-26",
+      "expected": "SeaLake",
+      "predicted": "SeaLake",
+      "score": 0.999,
+      "ok": true
+    },
+    {
+      "place": "Lake Vaenern",
+      "date": "2026-08-24",
+      "expected": "SeaLake",
+      "predicted": "SeaLake",
+      "score": 0.998,
+      "ok": true
+    },
+    {
+      "place": "Beauce fields",
+      "date": "2026-08-12",
+      "expected": "AnnualCrop, PermanentCrop, Pasture",
+      "predicted": "AnnualCrop",
+      "score": 0.826,
+      "ok": true
+    },
+    {
+      "place": "Po valley fields",
+      "date": "2026-09-26",
+      "expected": "AnnualCrop, PermanentCrop, Pasture",
+      "predicted": "River",
+      "score": 0.999,
+      "ok": false
+    },
+    {
+      "place": "East Anglia fields",
+      "date": "2026-08-13",
+      "expected": "AnnualCrop, PermanentCrop, Pasture",
+      "predicted": "Residential",
+      "score": 1.0,
+      "ok": false
+    },
+    {
+      "place": "Friesland pasture",
+      "date": "2026-06-25",
+      "expected": "Pasture, AnnualCrop",
+      "predicted": "AnnualCrop",
+      "score": 0.99,
+      "ok": true
+    },
+    {
+      "place": "Rotterdam port",
+      "date": "2026-05-01",
+      "expected": "Industrial, SeaLake, River",
+      "predicted": "Industrial",
+      "score": 0.983,
+      "ok": true
+    },
+    {
+      "place": "Antwerp port",
+      "date": "2026-05-01",
+      "expected": "Industrial, River",
+      "predicted": "Highway",
+      "score": 0.902,
+      "ok": false
+    },
+    {
+      "place": "Danube in Bulgaria",
+      "date": "2026-09-09",
+      "expected": "River",
+      "predicted": "AnnualCrop",
+      "score": 0.974,
+      "ok": false
+    },
+    {
+      "place": "Jaen olive groves",
+      "date": "2026-08-22",
+      "expected": "PermanentCrop",
+      "predicted": "PermanentCrop",
+      "score": 0.864,
+      "ok": true
+    },
+    {
+      "place": "Medoc vineyards",
+      "date": "2026-09-04",
+      "expected": "PermanentCrop",
+      "predicted": "PermanentCrop",
+      "score": 0.64,
+      "ok": true
+    }
+  ]
 }
