@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
   push:
-    branches: [map-search]
+    branches: [map-places]
     paths: ["*.py", requirements.txt, "model/**", "examples/**", .github/workflows/app-test.yml]
 
 jobs:
@@ -16,4 +16,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - run: pip install pytest && python -m pytest test_places.py -q
       - run: python test_app.py

@@ -1,11 +1,25 @@
-"""Offline smoke test: the map page renders, every example and the results page work."""
+"""Smoke test: major places load and can be picked, every example and the results page work."""
 import pathlib
 
 from streamlit.testing.v1 import AppTest
 
+import places
 from landcover import LABELS
 
 app = AppTest.from_file("app.py", default_timeout=600).run()
+assert not app.exception, app.exception
+
+found = places.load()  # live download, so a changed or missing file fails here
+print({kind: len(names) for kind, names in found.items()})
+for kind, name in [("Deserts", "Sahara"), ("Mountains", "Himalayas"), ("Rivers", "Nile"),
+                   ("Lakes", "Lake Victoria"), ("Cities", "Tokyo")]:
+    assert name in found[kind], (kind, name, list(found[kind])[:20])
+
+how = next(r for r in app.radio if r.label == "Find a place by")
+how.set_value("Browse major places").run()
+assert not app.exception, app.exception
+next(s for s in app.selectbox if s.label == "Type of place").select("Deserts").run()
+next(s for s in app.selectbox if s.label.startswith("Place (")).select("Sahara").run()
 assert not app.exception, app.exception
 
 menu = app.sidebar.radio[0]

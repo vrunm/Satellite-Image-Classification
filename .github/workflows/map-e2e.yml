@@ -2,8 +2,8 @@ name: Map browser test
 on:
   workflow_dispatch:
   push:
-    branches: [map-search]
-    paths: [app.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
+    branches: [map-places]
+    paths: [app.py, places.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
 
 jobs:
   browser:
