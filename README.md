@@ -1,4 +1,7 @@
 # Satellite-Image-Classification
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://vrunm-satellite-classifier.streamlit.app)
+
 - Built an Image Classification model to predict the type of geographical area that is being represented in a satellite image.
 - Compared 4 different CNN architectures ie. a custom CNN, InceptionV2,   MobileNetV2 , EfficientNetB3 based on model performance on this dataset.
 
@@ -43,10 +46,10 @@ streamlit run app.py
 ```
 
 ### Deploy
-Sign in at [share.streamlit.io](https://share.streamlit.io/deploy?repository=vrunm/Satellite-Image-Classification&branch=streamlit-app&mainModule=app.py), then set:
+Sign in at [share.streamlit.io](https://share.streamlit.io/deploy?repository=vrunm/Satellite-Image-Classification&branch=main&mainModule=app.py), then set:
 
 - Repository: `vrunm/Satellite-Image-Classification`
-- Branch: `streamlit-app`
+- Branch: `main`
 - Main file: `app.py`
 - App URL: `vrunm-satellite-classifier`
 - Python version (under Advanced settings): 3.12
