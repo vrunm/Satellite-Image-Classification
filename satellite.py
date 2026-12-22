@@ -1,5 +1,5 @@
-"""Fetch a recent cloud-free Sentinel-2 chip from the Earth Search STAC catalogue."""
-from datetime import date, timedelta
+"""Fetch a clear summer Sentinel-2 chip from the Earth Search STAC catalogue."""
+from datetime import date
 
 import numpy as np
 import rasterio
@@ -12,11 +12,8 @@ from landcover import SIZE
 SEARCH_URL = "https://earth-search.aws.element84.com/v1/search"
 ATTRIBUTION = "Contains modified Copernicus Sentinel data, via Element84 Earth Search"
 # Scene classification values that make a chip unusable: no data, defective,
-# cloud shadow, medium and high probability cloud, cirrus.
-BAD_SCL = [0, 1, 3, 8, 9, 10]
-# "visual" is ESA's true-colour image. "bands" rescales the raw red, green and
-# blue reflectance to the 0-2750 range.
-RENDERINGS = ("visual", "bands")
+# cloud shadow, medium and high probability cloud, cirrus, snow.
+BAD_SCL = [0, 1, 3, 8, 9, 10, 11]
 
 
 class NoImagery(Exception):
@@ -27,15 +24,21 @@ def normalise_longitude(lon):
     return (lon + 180) % 360 - 180
 
 
-def find_scenes(lat, lon, days=365, limit=12):
-    """Recent low-cloud scenes covering the point, newest first."""
-    since = date.today() - timedelta(days=days)
+def summer(today):
+    """The latest May-September that has started. Winter scenes have bare fields,
+    low sun and snow, which the model handles badly."""
+    year = today.year if today.month >= 6 else today.year - 1
+    return f"{year}-05-01T00:00:00Z/{year}-09-30T23:59:59Z"
+
+
+def find_scenes(lat, lon, limit=20):
+    """Low-cloud summer scenes covering the point, least cloudy first."""
     response = requests.post(SEARCH_URL, timeout=30, json={
         "collections": ["sentinel-2-l2a"],
         "intersects": {"type": "Point", "coordinates": [lon, lat]},
-        "datetime": f"{since}T00:00:00Z/{date.today()}T23:59:59Z",
+        "datetime": summer(date.today()),
         "query": {"eo:cloud_cover": {"lt": 20}},
-        "sortby": [{"field": "properties.datetime", "direction": "desc"}],
+        "sortby": [{"field": "properties.eo:cloud_cover", "direction": "asc"}],
         "limit": limit,
     })
     response.raise_for_status()
@@ -57,24 +60,21 @@ def read_window(href, lat, lon, size, indexes=None):
                         out_shape=(len(indexes), size, size))
 
 
-def render(assets, lat, lon, rendering):
-    if rendering == "visual":
-        data = read_window(assets["visual"]["href"], lat, lon, SIZE)
-    else:
-        bands = [read_window(assets[name]["href"], lat, lon, SIZE)[0]
-                 for name in ("red", "green", "blue")]
-        data = np.clip(np.stack(bands) / 2750 * 255, 0, 255).astype(np.uint8)
-    return data.transpose(1, 2, 0)
+def looks_cloudy(chip):
+    """Catch white cloud that the scene classification misses."""
+    return (chip.min(axis=2) > 170).mean() > 0.2
 
 
-def fetch_chip(lat, lon, rendering="visual"):
-    """Return (uint8 array (64, 64, 3), scene date) for the newest clear scene."""
+def fetch_chip(lat, lon):
+    """Return (uint8 array (64, 64, 3), scene date) for a clear summer scene."""
     lon = normalise_longitude(lon)
     for scene in find_scenes(lat, lon):
         assets = scene["assets"]
         scl = read_window(assets["scl"]["href"], lat, lon, SIZE)[0]
         if np.isin(scl, BAD_SCL).mean() > 0.05:
             continue
-        chip = render(assets, lat, lon, rendering)
+        chip = read_window(assets["visual"]["href"], lat, lon, SIZE).transpose(1, 2, 0)
+        if looks_cloudy(chip):
+            continue
         return chip, scene["properties"]["datetime"][:10]
-    raise NoImagery("No cloud-free Sentinel-2 image of this spot in the past year.")
+    raise NoImagery("No clear summer Sentinel-2 image of this spot.")

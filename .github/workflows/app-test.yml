@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
   pull_request:
   push:
-    branches: [trained-model]
-    paths: [app.py, landcover.py, test_app.py, requirements.txt, .github/workflows/app-test.yml]
+    branches: [map-search]
+    paths: ["*.py", requirements.txt, "model/**", "examples/**", .github/workflows/app-test.yml]
 
 jobs:
   test:

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from landcover import CLASSES  # noqa: E402
-from satellite import RENDERINGS, fetch_chip  # noqa: E402
+from satellite import fetch_chip  # noqa: E402
 
 # (place, latitude, longitude, acceptable classes)
 PLACES = [
@@ -46,26 +46,25 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts")
     out = parser.parse_args().out
     session = ort.InferenceSession(str(out / "landcover.onnx"), providers=["CPUExecutionProvider"])
-    report = {}
-    for rendering in RENDERINGS:
-        rows, sheet = [], Image.new("RGB", (5 * 256, 4 * 290), "white")
-        for i, (place, lat, lon, expected) in enumerate(PLACES):
-            try:
-                chip, day = fetch_chip(lat, lon, rendering)
-            except Exception as err:  # report every place, whatever failed
-                rows.append({"place": place, "error": f"{type(err).__name__}: {err}"})
-                continue
-            probs = session.run(None, {"image": chip[None]})[0][0]
-            got = CLASSES[int(np.argmax(probs))]
-            rows.append({"place": place, "date": day, "expected": expected, "predicted": got,
-                         "score": round(float(probs.max()), 3), "ok": got in expected})
-            x, y = i % 5 * 256, i // 5 * 290
-            sheet.paste(Image.fromarray(chip).resize((256, 256), Image.NEAREST), (x, y))
-            ImageDraw.Draw(sheet).text((x + 4, y + 262), f"{place}\n{got} {probs.max():.0%}",
-                                       fill="black")
-        sheet.save(out / f"map_check_{rendering}.png")
-        report[rendering] = {"agree": sum(r.get("ok", False) for r in rows),
-                             "places": len(PLACES), "results": rows}
+    rows, sheet = [], Image.new("RGB", (5 * 256, 4 * 290), "white")
+    for i, (place, lat, lon, expected) in enumerate(PLACES):
+        try:
+            chip, day = fetch_chip(lat, lon)
+        except Exception as err:  # report every place, whatever failed
+            rows.append({"place": place, "error": f"{type(err).__name__}: {err}"})
+            continue
+        probs = session.run(None, {"image": chip[None]})[0][0]
+        got = CLASSES[int(np.argmax(probs))]
+        rows.append({"place": place, "date": day, "expected": ", ".join(expected),
+                     "predicted": got, "score": round(float(probs.max()), 3),
+                     "ok": got in expected})
+        x, y = i % 5 * 256, i // 5 * 290
+        sheet.paste(Image.fromarray(chip).resize((256, 256), Image.NEAREST), (x, y))
+        ImageDraw.Draw(sheet).text((x + 4, y + 262), f"{place}\n{got} {probs.max():.0%}",
+                                   fill="black")
+    sheet.save(out / "map_check.png")
+    report = {"agree": sum(r.get("ok", False) for r in rows), "places": len(PLACES),
+              "results": rows}
     (out / "map_check.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=1))
 

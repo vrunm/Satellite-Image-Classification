@@ -1,0 +1,29 @@
+name: Map browser test
+on:
+  workflow_dispatch:
+  push:
+    branches: [map-search]
+    paths: [app.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt playwright
+      - run: playwright install --with-deps chromium
+      - run: |
+          streamlit run app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://localhost:8501/_stcore/health; do sleep 1; done'
+          python e2e_test.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-screenshot
+          path: |
+            map.png
+            streamlit.log

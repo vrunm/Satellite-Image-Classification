@@ -2,16 +2,6 @@ name: Train land cover model
 
 on:
   workflow_dispatch:
-  push:
-    branches: [map-search]
-    paths:
-      - landcover.py
-      - test_landcover.py
-      - training/train.py
-      - training/requirements-train.txt
-      - training/map_check.py
-      - satellite.py
-      - .github/workflows/train.yml
 
 permissions:
   contents: write

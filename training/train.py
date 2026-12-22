@@ -20,6 +20,7 @@ from torch import nn
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from landcover import CLASSES, to_array  # noqa: E402
+from make_examples import make_examples  # noqa: E402
 
 SEED = 42
 
@@ -113,7 +114,7 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts")
     parser.add_argument("--epochs", type=int, default=6)
     args = parser.parse_args()
-    (args.out / "examples").mkdir(parents=True, exist_ok=True)
+    args.out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(SEED)
 
     splits = load_splits()
@@ -147,10 +148,7 @@ def main():
     (args.out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2))
 
-    for i, name in enumerate(CLASSES):
-        hits = np.flatnonzero((labels == i) & (pred == i))
-        if len(hits):
-            Image.fromarray(images[hits[0]]).save(args.out / "examples" / f"{name}.jpg", quality=95)
+    make_examples(onnx_path, args.out / "examples")
 
 
 if __name__ == "__main__":
