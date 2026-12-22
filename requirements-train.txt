@@ -1,8 +1,0 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch
-torchvision
-timm==1.0.32
-onnx
-scikit-learn
-kagglehub
-huggingface_hub

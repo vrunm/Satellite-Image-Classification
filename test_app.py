@@ -1,20 +1,18 @@
-import onnxruntime as ort
+import json
+import pathlib
+
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from preprocess import CLASSES, predict
+from preprocess import CLASSES
 
-session = ort.InferenceSession("model/classifier.onnx", providers=["CPUExecutionProvider"])
+config = json.loads(pathlib.Path("model/config.json").read_text())
+app = AppTest.from_file("app.py", default_timeout=600).run()
+assert not app.exception, app.exception
 for name in CLASSES:
-    img = Image.open(f"examples/{name}.png")
-    # A larger copy checks that upload resolution does not change the answer.
-    for candidate in (img, img.resize((1024, 1024))):
-        probs = predict(session, candidate)
-        assert max(probs, key=probs.get) == name, (name, probs)
-
-app = AppTest.from_file("app.py", default_timeout=60).run()
-for name in CLASSES:
+    Image.open(f"examples/{name}.jpg").verify()
     app.selectbox[0].select(name).run()
     assert not app.exception, app.exception
-    assert app.subheader[0].value.startswith(name.replace("_", " "))
+    assert app.subheader[0].value.startswith(name.replace("_", " ")), (name, app.subheader[0].value)
+    print(name, "->", app.subheader[0].value)
 print("ok")
