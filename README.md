@@ -13,28 +13,30 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 
 ## Streamlit app
 
-Upload an image, or pick one of the examples, and the app returns one of the four classes with a score for each.
+- **Map:** search for a place, click the map, and the app classifies the 640 m square around that point from a recent summer Sentinel-2 image.
+- **Upload an image:** classify your own tile or one of the examples.
+- **Model results:** test metrics and the check on live imagery.
 
-### How it works
-The app uses **MobileNetV2** pretrained on ImageNet, with a new final layer trained on this dataset. The base is frozen.
+### Model
+MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
 
-1. Every image is converted to RGB and resized to 64×64, the smallest size in the dataset, so image size cannot give the class away. Training and the app share this code (`landcover.py`).
-2. The model (`model/landcover.onnx`, 9 MB) scales the image up to 224×224 and scores the four classes.
+| Measure | Result |
+| :--- | :---: |
+| Accuracy on 5,400 EuroSAT test tiles (TorchGeo spatial split) | **94.4%** |
+| Hand-picked places on the live map path | **15 of 20** |
 
-### Accuracy
-Exact duplicate images were removed, then the data was split into 3,914 training, 839 validation and 839 test images. Full results are in `model/landcover_metrics.json`.
+The weakest classes are pasture (69% recall) and permanent crop (65% precision). Full results are in `model/landcover_metrics.json` and `model/map_check.json`.
 
-| Class      | Trained model recall | CLIP zero-shot recall |
-| :---       | :----: | :----: |
-| Cloudy     | 97.3% | 75.1% |
-| Desert     | 99.4% | 98.2% |
-| Green area | 99.1% | 60.0% |
-| Water      | 98.2% | 87.6% |
-| **Overall accuracy** | **98.5%** | **78.9%** |
+**Limits**
+- The 20 places are a sanity check, not an accuracy estimate. The first run scored 12; choosing clear summer scenes raised it to 15, so the same places guided that change.
+- Wrong answers can have very high scores. For example, textured water on Lake Geneva has been labelled herbaceous vegetation at 99.7%.
+- The training imagery is European. Deserts, snow, clouds and other landscapes get one of the 10 labels anyway.
+- It labels one square at a time. It does not map land cover per pixel.
 
-Both columns use the same 839 test images. CLIP ViT-B/32 with no training was the app's previous model.
-
-**Limits:** each class appears to come from a single source (for example, only the cloudy images are CMYK, and only water and green area are 64×64 originally). The model may rely on differences between sources, so this score does not show how well it works on other imagery. Any picture gets one of the four classes, even if it is not a satellite image.
+### Services used
+- Imagery: [Earth Search](https://earth-search.aws.element84.com/v1) by Element84. Contains modified Copernicus Sentinel data.
+- Search: OpenStreetMap Nominatim, under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only).
+- Map tiles: © OpenStreetMap contributors.
 
 ### Run locally
 ```bash
@@ -56,16 +58,17 @@ Sign in at [share.streamlit.io](https://share.streamlit.io/deploy?repository=vru
 | Path | What it does |
 | :--- | :--- |
 | `app.py` | Streamlit app |
-| `landcover.py` | Image preprocessing shared by training and the app |
-| `training/train.py` | Trains, evaluates and exports the app's model (runs in GitHub Actions) |
-| `preprocess.py` | CLIP preprocessing and scoring, used by `evaluate.py` |
-| `evaluate.py` | Compares the zero-shot models and writes `model/` (runs in GitHub Actions) |
-| `test_landcover.py` | Tests for the preprocessing |
-| `test_app.py` | Smoke test for the app |
+| `landcover.py` | Classes and preprocessing, shared by training and the app |
+| `satellite.py` | Finds and reads Sentinel-2 imagery |
+| `geocode.py` | Place search |
+| `training/train.py` | Trains, evaluates and exports the model |
+| `training/map_check.py` | Checks the model on live imagery |
+| `training/make_examples.py` | Picks the example images |
+| `test_landcover.py`, `test_app.py`, `e2e_test.py` | Preprocessing, app and browser tests |
 | `training/baseline_cnn.py` | Baseline CNN from notebook 1 |
 | `training/mobilenet_v2.py` | MobileNetV2 transfer learning from notebook 2 |
 
-To retrain the app model, run the **Train land cover model** workflow from the Actions tab. It commits the new model to the branch it ran on.
+To retrain the app model, run the **Train land cover model** workflow from the Actions tab.
 
 To train the notebook models:
 ```bash
@@ -75,7 +78,7 @@ python training/mobilenet_v2.py --out mobilenet.keras
 ```
 
 ## Experiments
-These results come from the original notebook work. The MobileNetV2 notebook has no validation split, so its 99% is training accuracy and cannot be compared directly with the test figures above.
+These results come from the original notebook work on a separate four-class dataset. The MobileNetV2 notebook has no validation split, so its 99% is training accuracy.
 #### MobileNetV2:
 
 - The **MobileNetV2** model was initialized with pre-trained ImageNet weights and only the two dense layers were trained. The committed notebook uses an **Adam optimizer** for **30 epochs** and reaches about **99.9% training accuracy**.

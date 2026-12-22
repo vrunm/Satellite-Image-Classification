@@ -1,5 +1,0 @@
-transformers
-huggingface_hub==2.8.0
-kagglehub
-sentencepiece
-protobuf
