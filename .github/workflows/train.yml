@@ -1,0 +1,31 @@
+name: train
+on:
+  workflow_dispatch:
+  push:
+    branches: [streamlit-app]
+    paths: [train.py, preprocess.py, app.py, test_app.py, "requirements*.txt", .github/workflows/train.yml]
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-train.txt
+      - run: python train.py
+      - name: Test the app with only its own requirements
+        run: |
+          python -m venv /tmp/appenv
+          /tmp/appenv/bin/pip install -r requirements.txt
+          /tmp/appenv/bin/python test_app.py
+      - name: Commit the model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model examples
+          git diff --cached --quiet || git commit -m "Add trained model, metrics and examples"
+          git push

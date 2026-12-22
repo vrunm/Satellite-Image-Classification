@@ -1,0 +1,4 @@
+streamlit==1.69.0
+onnxruntime==1.32.0
+numpy==2.5.5
+pillow==13.0.0
