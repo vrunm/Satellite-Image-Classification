@@ -1,0 +1,17 @@
+name: training-scripts
+on:
+  workflow_dispatch:
+  push:
+    paths: ["training/**", .github/workflows/training-scripts.yml]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r training/requirements.txt
+      - run: python training/baseline_cnn.py --epochs 1
+      - run: python training/mobilenet_v2.py --epochs 1
