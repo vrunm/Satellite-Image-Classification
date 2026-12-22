@@ -9,9 +9,6 @@ on:
       - test_landcover.py
       - training/train.py
       - training/requirements-train.txt
-      - training/map_check.py
-      - satellite.py
-      - .github/workflows/train.yml
 
 permissions:
   contents: write
