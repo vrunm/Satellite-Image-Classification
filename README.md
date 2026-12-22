@@ -16,26 +16,25 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 Upload an image, or pick one of the examples, and the app returns one of the four classes with a score for each.
 
 ### How it works
-The app uses **CLIP ViT-B/32** (quantized ONNX, [Xenova/clip-vit-base-patch32](https://huggingface.co/Xenova/clip-vit-base-patch32)) as a zero-shot classifier. Nothing is trained on this dataset.
+The app uses **MobileNetV2** pretrained on ImageNet, with a new final layer trained on this dataset. The base is frozen.
 
-1. Each class has a text description, such as "a satellite image of a forest." Their embeddings are computed once and stored in `model/config.json`.
-2. The app downloads only the image encoder, about 90 MB, on first start.
-3. An uploaded image is embedded and compared with the four text embeddings. The closest one wins.
-
-The scores shown are relative between the four classes. They are not calibrated probabilities.
+1. Every image is converted to RGB and resized to 64×64, the smallest size in the dataset, so image size cannot give the class away. Training and the app share this code (`landcover.py`).
+2. The model (`model/landcover.onnx`, 9 MB) scales the image up to 224×224 and scores the four classes.
 
 ### Accuracy
-Measured on 1,200 test images (300 per class). The model, file and wording were chosen on 400 other images. Details are in `model/metrics.json`.
+Exact duplicate images were removed, then the data was split into 3,914 training, 839 validation and 839 test images. Full results are in `model/landcover_metrics.json`.
 
-| Class      | Recall |
-| :---       | :----: |
-| Cloudy     | 76%    |
-| Desert     | 95%    |
-| Green area | 58%    |
-| Water      | 86%    |
-| **Overall accuracy** | **79%** |
+| Class      | Trained model recall | CLIP zero-shot recall |
+| :---       | :----: | :----: |
+| Cloudy     | 97.3% | 75.1% |
+| Desert     | 99.4% | 98.2% |
+| Green area | 99.1% | 60.0% |
+| Water      | 98.2% | 87.6% |
+| **Overall accuracy** | **98.5%** | **78.9%** |
 
-**Limits:** this is much less accurate than the models trained on this dataset below. Green area is often mistaken for water. Any picture gets one of the four classes, even if it is not a satellite image.
+Both columns use the same 839 test images. CLIP ViT-B/32 with no training was the app's previous model.
+
+**Limits:** each class appears to come from a single source (for example, only the cloudy images are CMYK, and only water and green area are 64×64 originally). The model may rely on differences between sources, so this score does not show how well it works on other imagery. Any picture gets one of the four classes, even if it is not a satellite image.
 
 ### Run locally
 ```bash
@@ -57,11 +56,16 @@ Sign in at [share.streamlit.io](https://share.streamlit.io/deploy?repository=vru
 | Path | What it does |
 | :--- | :--- |
 | `app.py` | Streamlit app |
-| `preprocess.py` | Image preprocessing and scoring |
+| `landcover.py` | Image preprocessing shared by training and the app |
+| `training/train.py` | Trains, evaluates and exports the app's model (runs in GitHub Actions) |
+| `preprocess.py` | CLIP preprocessing and scoring, used by `evaluate.py` |
 | `evaluate.py` | Compares the zero-shot models and writes `model/` (runs in GitHub Actions) |
+| `test_landcover.py` | Tests for the preprocessing |
 | `test_app.py` | Smoke test for the app |
 | `training/baseline_cnn.py` | Baseline CNN from notebook 1 |
 | `training/mobilenet_v2.py` | MobileNetV2 transfer learning from notebook 2 |
+
+To retrain the app model, run the **Train land cover model** workflow from the Actions tab. It commits the new model to the branch it ran on.
 
 To train the notebook models:
 ```bash
@@ -74,7 +78,7 @@ python training/mobilenet_v2.py --out mobilenet.keras
 These results come from the original notebook work. The MobileNetV2 notebook has no validation split, so its 99% is training accuracy and cannot be compared directly with the test figures above.
 #### MobileNetV2:
 
-- The **MobileNetV2** model was initialized with pre-trained ImageNet weights and all the layers were fine-tuned. Training the model with an **Adam optimizer with learning rate of 0.001** for **8 epochs** yielded an **Accuracy of 99.2%**.
+- The **MobileNetV2** model was initialized with pre-trained ImageNet weights and only the two dense layers were trained. The committed notebook uses an **Adam optimizer** for **30 epochs** and reaches about **99.9% training accuracy**.
 
 #### Custom CNN:
 

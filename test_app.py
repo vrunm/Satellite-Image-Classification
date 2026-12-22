@@ -1,12 +1,8 @@
-import json
-import pathlib
-
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from preprocess import CLASSES
+from landcover import CLASSES
 
-config = json.loads(pathlib.Path("model/config.json").read_text())
 app = AppTest.from_file("app.py", default_timeout=600).run()
 assert not app.exception, app.exception
 for name in CLASSES:

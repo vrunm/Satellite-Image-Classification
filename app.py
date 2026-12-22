@@ -3,21 +3,22 @@ import pathlib
 
 import onnxruntime as ort
 import streamlit as st
-from huggingface_hub import hf_hub_download
 from PIL import Image, UnidentifiedImageError
 
-from preprocess import CLASSES, predict
+from landcover import CLASSES, to_array
 
 ROOT = pathlib.Path(__file__).parent
 
 
-CONFIG = json.loads((ROOT / "model" / "config.json").read_text())
-
-
-@st.cache_resource(show_spinner="Downloading the model (first visit only)...")
+@st.cache_resource
 def load_session():
-    path = hf_hub_download(CONFIG["repo"], CONFIG["file"], revision=CONFIG["revision"])
-    return ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(str(ROOT / "model" / "landcover.onnx"),
+                                providers=["CPUExecutionProvider"])
+
+
+def predict(img):
+    probs = load_session().run(None, {"image": to_array(img)[None]})[0][0]
+    return dict(zip(CLASSES, probs.tolist()))
 
 
 st.set_page_config(page_title="Satellite Image Classifier", page_icon="🛰️")
@@ -38,15 +39,16 @@ if source:
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         st.error("That file could not be read as an image.")
     else:
-        probs = predict(load_session(), img, CONFIG)
+        probs = predict(img)
         best = max(probs, key=probs.get)
         st.image(img, width=320)
         st.subheader(f"{best.replace('_', ' ')} ({probs[best]:.1%})")
         st.bar_chart(probs)
 
-metrics = json.loads((ROOT / "model" / "metrics.json").read_text())
+metrics = json.loads((ROOT / "model" / "landcover_metrics.json").read_text())
 st.caption(
-    f"Zero-shot model: {metrics['model']}, with no training on this dataset. "
-    f"Accuracy on {metrics['test_images']} test images: {metrics['test_accuracy']:.1%}. "
-    "The percentages above are relative scores, not calibrated probabilities."
+    "MobileNetV2 with a final layer trained on this dataset. "
+    f"Accuracy on {metrics['images']['test']} held-out images: {metrics['trained']['accuracy']:.1%}. "
+    "Each class seems to come from a single source, so expect lower accuracy on other imagery. "
+    "The percentages above are not calibrated probabilities."
 )
