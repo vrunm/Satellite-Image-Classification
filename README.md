@@ -1,6 +1,6 @@
 # Satellite-Image-Classification
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://vrunm-satellite-classifier.streamlit.app)
+Live app: [Satellite Image Classifier](https://vrunm-satellite-classifier.streamlit.app)
 
 - Built an Image Classification model to predict the type of geographical area that is being represented in a satellite image.
 - Compared 4 different CNN architectures ie. a custom CNN, InceptionV2,   MobileNetV2 , EfficientNetB3 based on model performance on this dataset.
@@ -12,8 +12,6 @@ The objective is to predict the images into 4 classes: cloudy , desert , green_a
 The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmoudreda55/satellite-image-classification)
 
 ## Streamlit app
-
-**App address:** https://vrunm-satellite-classifier.streamlit.app (works once the app is deployed, see [Deploy](#deploy))
 
 Upload an image, or pick one of the examples, and the app returns one of the four classes with a score for each.
 
