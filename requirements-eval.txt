@@ -1,2 +1,4 @@
 transformers
 kagglehub
+sentencepiece
+protobuf
