@@ -5,8 +5,8 @@ Live app: [Satellite Image Classifier](https://vrunm-satellite-classifier.stream
 - Built an Image Classification model to predict the type of geographical area that is being represented in a satellite image.
 - Compared 4 different CNN architectures ie. a custom CNN, InceptionV2,   MobileNetV2 , EfficientNetB3 based on model performance on this dataset.
 
-## Data
-This dataset has 4 different classes of satellite images taken from google maps.
+## Data for the notebooks
+The notebooks use a dataset with 4 classes of satellite images, taken from google maps. The app uses a different dataset, described below.
 The objective is to predict the images into 4 classes: cloudy , desert , green_area , water.
 
 The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmoudreda55/satellite-image-classification)
