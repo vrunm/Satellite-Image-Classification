@@ -122,6 +122,9 @@ def map_page():
     chosen = search_picker() if how == "Search" else browse_picker()
     center, zoom, shapes = chosen or ((48.8566, 2.3522), 5, [])
 
+    if st.session_state.get("view") != (center, zoom):  # moved to another place
+        st.session_state.view = (center, zoom)
+        st.session_state.pop("point", None)
     point = st.session_state.get("point")
     marker = folium.FeatureGroup()
     for geometry in shapes:
@@ -142,7 +145,9 @@ def map_page():
                         feature_group_to_add=marker, height=450, use_container_width=True,
                         returned_objects=["last_clicked"], key="map")
     last = (clicked or {}).get("last_clicked")
-    if last:
+    # The map keeps reporting its last click, so act only on a new one.
+    if last and last != st.session_state.get("last_click"):
+        st.session_state.last_click = last
         new = (round(last["lat"], 5), round(satellite.normalise_longitude(last["lng"]), 5))
         if new != point:
             st.session_state.point = new

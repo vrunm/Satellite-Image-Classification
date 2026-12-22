@@ -21,6 +21,7 @@ with sync_playwright() as p:
             page.keyboard.type(value)
             page.keyboard.press("Enter")
             page.wait_for_timeout(8000)
+        assert page.get_by_text("Summer image from").count() == 0, "old result still shown"
         print("ok")
     finally:
         page.screenshot(path="map.png", full_page=True)
