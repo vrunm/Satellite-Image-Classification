@@ -1,6 +1,6 @@
 # Satellite-Image-Classification
 
-The Streamlit app is not deployed yet. See [Deploy](#deploy).
+Live app: [Satellite Image Classifier](https://satellite-image-classification-lnuzthlmfe2sfygo3c8fd8.streamlit.app/)
 
 - Built an Image Classification model to predict the type of geographical area that is being represented in a satellite image.
 - Compared 4 different CNN architectures ie. a custom CNN, InceptionV2,   MobileNetV2 , EfficientNetB3 based on model performance on this dataset.
@@ -45,15 +45,9 @@ streamlit run app.py
 ```
 
 ### Deploy
-Merging to `main` does not create the app. Deploy it once: open the [pre-filled deploy page](https://share.streamlit.io/deploy?repository=vrunm/Satellite-Image-Classification&branch=main&mainModule=app.py), signed in with the GitHub account that owns the repository, and check these values:
+The app runs on Streamlit Community Cloud at https://satellite-image-classification-lnuzthlmfe2sfygo3c8fd8.streamlit.app/ from `app.py` on `main`.
 
-- Repository: `vrunm/Satellite-Image-Classification`
-- Branch: `main`
-- Main file: `app.py`
-- App URL: `vrunm-satellite-classifier`
-- Python version (under Advanced settings): 3.12
-
-Then click **Deploy**. No secrets are needed.
+To deploy your own copy, create an app at [share.streamlit.io](https://share.streamlit.io) with the repository, branch `main`, main file `app.py` and Python 3.12 (under Advanced settings). No secrets are needed.
 
 ## Code
 
