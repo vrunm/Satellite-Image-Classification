@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [map-places]
-    paths: [app.py, places.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
+    paths: [app.py, places.py, e2e_test.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
 
 jobs:
   browser:
@@ -26,4 +26,5 @@ jobs:
           name: map-screenshot
           path: |
             map.png
+            search.png
             streamlit.log
