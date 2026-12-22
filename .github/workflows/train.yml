@@ -3,12 +3,14 @@ name: Train land cover model
 on:
   workflow_dispatch:
   push:
-    branches: [trained-model]
+    branches: [map-search]
     paths:
       - landcover.py
       - test_landcover.py
       - training/train.py
       - training/requirements-train.txt
+      - training/map_check.py
+      - satellite.py
       - .github/workflows/train.yml
 
 permissions:
@@ -17,7 +19,7 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,17 +28,22 @@ jobs:
       - run: pip install -r training/requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m pytest test_landcover.py -q
       - run: python training/train.py --out artifacts
+      - run: python training/map_check.py --out artifacts
       - uses: actions/upload-artifact@v4
         with:
           name: landcover-model
           path: artifacts/
       - name: Commit the model for the app
         run: |
-          mkdir -p model
+          mkdir -p model examples
+          rm -f examples/*.jpg
+          cp artifacts/examples/*.jpg examples/
           cp artifacts/landcover.onnx model/landcover.onnx
           cp artifacts/metrics.json model/landcover_metrics.json
+          cp artifacts/map_check.json model/map_check.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f model/landcover.onnx model/landcover_metrics.json
-          git diff --cached --quiet || git commit -m "Add trained land cover model and metrics"
+          git add -A examples
+          git add -f model/landcover.onnx model/landcover_metrics.json model/map_check.json
+          git diff --cached --quiet || git commit -m "Add EuroSAT model, metrics and map check"
           git push

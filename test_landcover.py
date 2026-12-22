@@ -3,6 +3,7 @@ import pytest
 from PIL import Image
 
 from landcover import to_array
+from satellite import normalise_longitude
 
 
 @pytest.mark.parametrize("mode", ["RGB", "CMYK", "RGBA", "L"])
@@ -15,3 +16,8 @@ def test_every_input_has_the_same_shape(mode, size):
 
 def test_channels_stay_in_rgb_order():
     assert to_array(Image.new("RGB", (64, 64), (255, 0, 0)))[0, 0].tolist() == [255, 0, 0]
+
+
+@pytest.mark.parametrize("lon, expected", [(10, 10), (190, -170), (-190, 170), (370, 10)])
+def test_longitude_wraps(lon, expected):
+    assert normalise_longitude(lon) == expected
