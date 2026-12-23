@@ -1,8 +1,9 @@
 """Train one fire model for each region outside the US.
 
 Labels: NASA FIRMS VIIRS (S-NPP) vegetation fire detections, worldwide.
-Trained on MERRA-2 weather 2012-2022, stopped early on GEOS-IT 2023 and tested
-on GEOS-IT 2024-2025, which is the weather the app uses.
+Trained on MERRA-2 weather 2012-2022, stopped early on MERRA-2 2023 and tested
+on GEOS-IT 2024-2025, which is the weather the app uses. (POWER's GEOS-IT files
+have no data for 2020, 2021 or 2023.)
 
 A region is saved only if it beats the usual rate for the cell and month on
 both average precision and Brier score in every test year.
@@ -128,14 +129,13 @@ def train(region, fires, bad, mask, stores):
     usual_all = usual()
     usual_without = {y: usual(y) for y in USUAL_YEARS}
 
-    splits = {"train": ("merra2", USUAL_YEARS), "validate": ("geosit", (2023,)),
+    splits = {"train": ("merra2", USUAL_YEARS), "validate": ("merra2", (2023,)),
               "test": ("geosit", TEST_YEARS)}
     data, test_weeks = {}, []
     rng = np.random.default_rng(0)
     for split, (product, years) in splits.items():
         chosen = [i for i in starts if year[i] in years
-                  and dates[i] - dt.timedelta(days=gf.HISTORY - 1)
-                  >= (dt.date(2020, 1, 1) if product == "geosit" else FIRST - dt.timedelta(days=60))]
+                  and dates[i] - dt.timedelta(days=gf.HISTORY - 1) >= FIRST]
         first = dates[chosen[0]] - dt.timedelta(days=gf.HISTORY - 1)
         weather = {n: gf.series(stores[product], n, wrow, wcol, first, dates[chosen[-1]])
                    for n in gf.VARIABLES}
@@ -148,12 +148,15 @@ def train(region, fires, bad, mask, stores):
             rate = usual_without.get(year[i], usual_all)[gf.mid_month(dates[i])]
             x = gf.features(window, dates[i], cell_lat, cell_lon, rate)
             ok = np.isfinite(x).all(axis=1)
+            if not ok.any():
+                continue
             if split == "test":
                 test_weeks.append((i, x, ok))
             take = ok & (rng.random(len(row)) < keep)
             xs.append(x[take])
             ys.append(target[i][take])
             when.append(np.full(int(take.sum()), year[i]))
+        assert len(xs) >= 0.9 * len(chosen), f"{split}: weather for {len(xs)} of {len(chosen)} weeks"
         data[split] = [np.concatenate(v) for v in (xs, ys, when)]
         print(region, split, len(data[split][1]), round(float(data[split][1].mean()), 4), flush=True)
 
