@@ -16,5 +16,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: pip install pytest && python -m pytest test_places.py test_wildfire.py test_overlay.py test_currents.py -q
+      - run: pip install pytest && python -m pytest test_places.py test_wildfire.py test_overlay.py test_currents.py test_global_fire.py -q
       - run: python test_app.py
