@@ -4,6 +4,7 @@ Weather is gridMET (https://www.climatologylab.org/gridmet.html), read over
 OPeNDAP and sampled at every 6th cell, about 0.25 degrees, contiguous US only.
 """
 import datetime as dt
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -42,13 +43,25 @@ def index_date(index):
     return EPOCH + dt.timedelta(days=int(index))
 
 
+def get(url, timeout, attempts=5):
+    """GET with retries: the server sometimes refuses connections."""
+    for attempt in range(attempts):
+        try:
+            response = requests.get(url, timeout=timeout)
+            response.raise_for_status()
+            return response
+        except requests.RequestException:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(5 * 2 ** attempt)
+
+
 def fetch_raw(name, first, last):
     """Packed values for day indexes first..last as (days, ROWS, COLS) uint16."""
     variable = VARIABLES[name][0]
     url = (f"{SERVER}agg_met_{name}_1979_CurrentYear_CONUS.nc.dods?{variable}.{variable}"
            f"[{first}:1:{last}][0:6:584][0:6:1385]")
-    response = requests.get(url, timeout=300)
-    response.raise_for_status()
+    response = get(url, 300)
     # DAP2: a text header, then the length twice and each value as 4 big-endian bytes.
     body = response.content.split(b"\nData:\n", 1)[1]
     count = int.from_bytes(body[:4], "big")
@@ -63,8 +76,7 @@ def decode(name, raw):
 
 def latest_day():
     """Index of the newest day gridMET has published."""
-    response = requests.get(f"{SERVER}agg_met_vpd_1979_CurrentYear_CONUS.nc.dds", timeout=60)
-    response.raise_for_status()
+    response = get(f"{SERVER}agg_met_vpd_1979_CurrentYear_CONUS.nc.dds", 60)
     return int(response.text.split("day[day = ")[1].split("]")[0]) - 1
 
 

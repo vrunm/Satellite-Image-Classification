@@ -39,17 +39,11 @@ def download(url, path):
         path.write_bytes(response.content)
 
 
-def year_weather(cache, name, year):
+def year_weather(cache, name, year, latest):
     path = cache / f"{name}_{year}.npy"
     if not path.exists():
-        last = min(wf.day_index(dt.date(year, 12, 31)), wf.latest_day())
-        for attempt in range(4):
-            try:
-                raw = wf.fetch_raw(name, wf.day_index(dt.date(year, 1, 1)), last)
-                break
-            except requests.RequestException:
-                if attempt == 3:
-                    raise
+        last = min(wf.day_index(dt.date(year, 12, 31)), latest)
+        raw = wf.fetch_raw(name, wf.day_index(dt.date(year, 1, 1)), last)
         np.save(path, raw)
         print("got", path.name, flush=True)
     return path
@@ -83,11 +77,12 @@ def main():
     cache = parser.parse_args().cache
     cache.mkdir(parents=True, exist_ok=True)
 
-    with ThreadPoolExecutor(4) as pool:
-        list(pool.map(lambda job: year_weather(cache, *job),
+    latest = wf.latest_day()
+    with ThreadPoolExecutor(2) as pool:  # more at once gets connections refused
+        list(pool.map(lambda job: year_weather(cache, *job, latest),
                       [(n, y) for y in YEARS for n in wf.VARIABLES]))
     fires, first = fire_days(cache)
-    packed = {n: np.concatenate([np.load(year_weather(cache, n, y), mmap_mode="r")
+    packed = {n: np.concatenate([np.load(year_weather(cache, n, y, latest), mmap_mode="r")
                                  for y in YEARS]) for n in wf.VARIABLES}
 
     # Every seventh day, so predicted weeks do not overlap.
