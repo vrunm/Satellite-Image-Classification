@@ -36,6 +36,14 @@ Gradient-boosted trees estimate, for each cell about 25 km across, the chance th
 - **Split by year:** trained on 2012 to 2021, validated on 2022, tested on 2023 to 2025.
 - **Views:** past test weeks with the detected fires, and a forecast from the latest weather.
 
+| Tested on 2023 to 2025 | Average precision | ROC AUC | Brier score (lower is better) |
+| :--- | :---: | :---: | :---: |
+| This model | 0.400 | 0.850 | 0.0695 |
+| Usual rate for the cell and month | 0.386 | 0.837 | 0.0704 |
+| Fire-weather index (ERC) alone | 0.080 | 0.459 | |
+
+**The model is only slightly better than the usual rate.** Most of what it shows is where and when fires normally happen; recent weather adds a little. Full results are in `model/wildfire_metrics.json`.
+
 **Limits:** not for safety or evacuation decisions. It predicts detected fire, including planned and farm burns, not ignition cause, size or spread. It is inspired by the [NCDP overview](https://ncdp.columbia.edu/ncdp-perspectives/ai-for-wildfires-and-heatwaves/) of AI for wildfires, and is not one of the models named there.
 
 To retrain it, run the **Train wildfire model** workflow from the Actions tab.

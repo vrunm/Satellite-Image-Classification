@@ -99,6 +99,8 @@ def accuracy():
     rows = {"This model": metrics["model"],
             "Usual rate for the cell and month": metrics["usual_rate_baseline"],
             "Fire-weather index (ERC) alone": metrics["erc_baseline"]}
+    st.write("**The model is only slightly better than the usual rate.** Most of what it shows is "
+             "where and when fires normally happen; this week's weather adds a little.")
     st.dataframe(pd.DataFrame(
         [{"Method": name, "Average precision": s["average_precision"], "ROC AUC": s["roc_auc"],
           "Brier score": s.get("brier")} for name, s in rows.items()]),
