@@ -16,6 +16,16 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 - **Map:** search for any place, or browse major rivers, lakes, mountains, deserts, seas, islands, cities and more (from [Natural Earth](https://www.naturalearthdata.com)). The place is outlined on the map. Click the map, and the app classifies the 640 m square around that point from a recent summer Sentinel-2 image.
 - **Upload an image:** classify your own tile or one of the examples.
 - **Model results:** test metrics and the check on live imagery.
+- **Ocean currents:** three views, described below.
+
+### Ocean currents
+| View | What it shows | Source |
+| :--- | :--- | :--- |
+| GOFLOW: Gulf Stream | Hourly surface currents inferred by a neural network from GOES-East thermal images. **Archived output from 13 April 2023**, not live. | [Lenain et al. (2026), Nature Geoscience](https://doi.org/10.1038/s41561-026-01943-0); [data](https://doi.org/10.5281/zenodo.15815704), CC BY 4.0 |
+| Live currents | Current speed and direction around a clicked point, from a numerical model (not GOFLOW). | [Open-Meteo](https://open-meteo.com/) with MeteoFrance SMOC (E.U. Copernicus Marine Service Information). Free tier is [non-commercial only](https://open-meteo.com/en/terms). |
+| El Niño / La Niña | Sea surface temperature anomaly map and NOAA's relative Oceanic Niño Index. | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
+
+The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
 ### Model
 MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
@@ -57,6 +67,9 @@ To deploy your own copy, create an app at [share.streamlit.io](https://share.str
 | `landcover.py` | Classes and preprocessing, shared by training and the app |
 | `satellite.py` | Finds and reads Sentinel-2 imagery |
 | `geocode.py` | Place search |
+| `ocean_page.py`, `currents.py` | Ocean currents page and its data sources |
+| `ocean_data/goflow_gulfstream.npz` | GOFLOW output shown in the app |
+| `training/make_currents.py` | Builds that file from the Zenodo download |
 | `training/train.py` | Trains, evaluates and exports the model |
 | `training/map_check.py` | Checks the model on live imagery |
 | `training/make_examples.py` | Picks the example images |
