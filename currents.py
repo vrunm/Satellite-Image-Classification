@@ -6,6 +6,9 @@
 - Regional current maps: NOAA CoastWatch geostrophic currents from satellite
   altimetry.
 - El Nino index: NOAA Climate Prediction Center's relative Oceanic Nino Index.
+
+CoastWatch has outages, so a daily GitHub job (training/save_ocean.py) keeps a
+copy of its two products on the ocean-cache branch for the app to fall back on.
 """
 import io
 
@@ -19,7 +22,10 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csvp"
            "?anom[(last)][(0.0)][(-60):4:(60)][(0):4:(359.875)]")
 ALTIMETRY_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.csvp"
-WORLD = (-75, 75, -180, 180)  # south, north, west, east
+SAVED_URL = "https://raw.githubusercontent.com/vrunm/Satellite-Image-Classification/ocean-cache/"
+TIMEOUT = (10, 120)  # give up quickly on connecting, so the saved copy shows soon
+# south, north, west, east. The altimetry cell centres stop 0.125 short of 180.
+WORLD = (-75, 75, -179.875, 179.875)
 EQUATOR_BAND = 5  # degrees; geostrophic currents are unreliable this close to the equator
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 
@@ -56,7 +62,7 @@ def sst_anomaly():
 
     Longitudes run 0 to 360, which keeps the Pacific in one piece.
     """
-    response = requests.get(SST_URL, timeout=60)
+    response = requests.get(SST_URL, timeout=TIMEOUT)
     response.raise_for_status()
     table = pd.read_csv(io.StringIO(response.text))
     table.columns = [name.split(" ")[0] for name in table.columns]
@@ -74,7 +80,7 @@ def regional(region):
     south, north, west, east = BOXES.get(region, WORLD)
     step = 1 if region in BOXES else 2  # half the detail for the whole world
     window = f"[(last)][({south}):{step}:({north})][({west}):{step}:({east})]"
-    response = requests.get(f"{ALTIMETRY_URL}?ugos{window},vgos{window}", timeout=120)
+    response = requests.get(f"{ALTIMETRY_URL}?ugos{window},vgos{window}", timeout=TIMEOUT)
     response.raise_for_status()
     return parse_regional(response.text)
 
@@ -88,6 +94,40 @@ def parse_regional(text):
     equator = (np.abs(lats) < EQUATOR_BAND)[:, None]
     u, v = (np.where(equator, np.nan, grid.to_numpy()) for grid in (u, v))
     return u, v, lats, lons, table["time"].iloc[0][:10]
+
+
+def saved_name(region):
+    return "currents_" + region.lower().replace(" ", "_")
+
+
+def saved_copy(name):
+    response = requests.get(f"{SAVED_URL}{name}.npz", timeout=30)
+    response.raise_for_status()
+    with np.load(io.BytesIO(response.content)) as data:
+        return {key: data[key] for key in data.files}
+
+
+def or_saved(fetch, name, keys):
+    """(*fetch(), False), or the saved values and True if NOAA fails."""
+    try:
+        return (*fetch(), False)
+    except requests.RequestException as error:
+        try:
+            data = saved_copy(name)
+        except requests.RequestException:
+            raise error
+        return (*(data[key] for key in keys), True)
+
+
+def latest_regional(region):
+    u, v, lats, lons, day, saved = or_saved(
+        lambda: regional(region), saved_name(region), ("u", "v", "lats", "lons", "date"))
+    return u, v, lats, lons, str(day), saved
+
+
+def latest_sst_anomaly():
+    grid, bounds, day, saved = or_saved(sst_anomaly, "sst_anomaly", ("grid", "bounds", "date"))
+    return grid, np.asarray(bounds).tolist(), str(day), saved
 
 
 def phase(index):

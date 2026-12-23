@@ -27,6 +27,8 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 | Regional maps | Currents for the world (75°S to 75°N), India, Europe, Africa or South America from satellite altimetry, a few weeks behind. Blank within 5° of the equator. GOFLOW has no published output for these regions. | NOAA CoastWatch geostrophic currents (experimental) |
 | El Niño / La Niña | Sea surface temperature anomaly map and NOAA's relative Oceanic Niño Index. | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
 
+If NOAA CoastWatch is down, the regional maps and the sea temperature map show a saved copy and say so. A [daily GitHub job](.github/workflows/save-ocean.yml) stores it on the `ocean-cache` branch. GitHub can switch off scheduled jobs after 60 days without repository activity; re-enable it from the Actions tab.
+
 The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
 ### Wildfire risk
