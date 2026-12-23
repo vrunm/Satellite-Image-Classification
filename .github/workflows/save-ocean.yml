@@ -1,0 +1,42 @@
+name: Save ocean maps
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [ocean-saved]
+    paths: [currents.py, training/save_ocean.py, .github/workflows/save-ocean.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pandas requests
+      - name: Start from the copies already saved
+        run: |
+          mkdir "$RUNNER_TEMP/ocean"
+          if git fetch origin ocean-cache; then
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ocean"
+          fi
+      - run: python -u training/save_ocean.py --out "$RUNNER_TEMP/ocean"
+      - name: Publish as the only commit on ocean-cache
+        run: |
+          if [ -z "$(ls -A "$RUNNER_TEMP/ocean")" ]; then
+            echo "::warning::nothing saved yet"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git --work-tree="$RUNNER_TEMP/ocean" add -A -f
+          commit=$(git commit-tree "$(git write-tree)" -m "Saved NOAA maps")
+          git push --force origin "$commit:refs/heads/ocean-cache"

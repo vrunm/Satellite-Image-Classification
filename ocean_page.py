@@ -16,6 +16,7 @@ SPEED_STOPS = ["#0d2c6b", "#1f78b4", "#35b779", "#fde725", "#e6550d"]
 ANOMALY_STOPS = ["#08306b", "#4292c6", "#f7f7f7", "#ef6548", "#7f0000"]
 MAX_SPEED = 1.5  # m/s, top of the colour scale
 MAX_ANOMALY = 4.0  # degrees C, either side of zero
+SAVED_NOTE = "NOAA's server could not be reached, so this is a saved copy."
 
 
 def colourise(values, low, high, stops):
@@ -138,9 +139,9 @@ def live_view():
         "Information ([doi](https://doi.org/10.48670/moi-00016)).")
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Fetching currents...")
+@st.cache_data(ttl=3600, show_spinner="Fetching currents...")
 def fetch_regional(region):
-    return currents.regional(region)
+    return currents.latest_regional(region)
 
 
 def regional_view():
@@ -148,12 +149,14 @@ def regional_view():
              "measurements of sea surface height.")
     region = st.radio("Region", ["World", *BOXES], horizontal=True, key="ocean_region")
     try:
-        u, v, lats, lons, day = fetch_regional(region)
+        u, v, lats, lons, day, saved = fetch_regional(region)
     except requests.RequestException:
         st.error("NOAA's current service could not be reached. Try again shortly.")
         return
     st.info(f"Satellite altimetry for {day}. It updates with a delay of a few weeks, "
             "and this is not GOFLOW.")
+    if saved:
+        st.warning(SAVED_NOTE)
     south, north, west, east = BOXES.get(region, currents.WORLD)
     half = float(lats[1] - lats[0]) / 2  # half a cell, so pixels sit on their centres
     bounds = [[float(lats[0]) - half, float(lons[0]) - half],
@@ -175,9 +178,9 @@ def regional_view():
         "coasts. NOAA CoastWatch geostrophic currents (experimental). Not for navigation.")
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Fetching sea temperatures...")
+@st.cache_data(ttl=3600, show_spinner="Fetching sea temperatures...")
 def fetch_anomaly():
-    return currents.sst_anomaly()
+    return currents.latest_sst_anomaly()
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
@@ -200,10 +203,12 @@ def enso_view():
         st.write(f"That season is on the **{currents.phase(latest.ANOM)}** side of NOAA's "
                  "±0.5 °C thresholds. NOAA declares an episode only when this lasts.")
     try:
-        grid, bounds, day = fetch_anomaly()
+        grid, bounds, day, saved = fetch_anomaly()
     except requests.RequestException:
         st.error("NOAA's sea temperature service could not be reached.")
     else:
+        if saved:
+            st.warning(SAVED_NOTE)
         layer = folium.FeatureGroup()
         overlay(grid, bounds, -MAX_ANOMALY, MAX_ANOMALY, ANOMALY_STOPS).add_to(layer)
         folium.Rectangle([(-5, 190), (5, 240)], color="#000000", fill=False).add_to(layer)

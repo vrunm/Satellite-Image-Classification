@@ -5,5 +5,5 @@ pillow==13.0.0
 folium==1.0.0
 streamlit-folium==0.28.1
 rasterio
-requests
+requests==2.34.2
 numcodecs==0.17.1
