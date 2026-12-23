@@ -23,7 +23,9 @@ def colourise(values, low, high, stops):
     scaled = np.clip((np.nan_to_num(values) - low) / (high - low), 0, 1)
     at = np.linspace(0, 1, len(stops))
     channels = [np.interp(scaled, at, rgb[:, i]) for i in range(3)]
-    return np.dstack([*channels, np.where(np.isnan(values), 0.0, 0.85)])
+    rgba = np.dstack([*channels, np.where(np.isnan(values), 0.0, 0.85)])
+    # Bytes, because folium rescales each channel of a float image to its maximum.
+    return np.rint(rgba * 255).astype(np.uint8)
 
 
 def overlay(values, bounds, low, high, stops):
@@ -108,7 +110,7 @@ def live_view():
             colour = colourise(np.array([[np.hypot(row["u"], row["v"])]]), 0, MAX_SPEED,
                                SPEED_STOPS)[0, 0, :3]
             arrow(row["lat"], row["lon"], row["u"], row["v"], 0.35,
-                  "#%02x%02x%02x" % tuple(int(c * 255) for c in colour)).add_to(layer)
+                  "#%02x%02x%02x" % tuple(colour)).add_to(layer)
 
     if rows:
         here = rows[len(rows) // 2]

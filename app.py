@@ -16,6 +16,7 @@ import places
 import satellite
 from landcover import CLASSES, LABELS, to_array
 from ocean_page import ocean_page
+from wildfire_page import wildfire_page
 
 ROOT = pathlib.Path(__file__).parent
 EUROPE_ONLY = (
@@ -211,7 +212,7 @@ def results_page():
 
 
 AREAS = {"Map": map_page, "Upload an image": upload_page, "Model results": results_page,
-         "Ocean currents": ocean_page}
+         "Ocean currents": ocean_page, "Wildfire risk": wildfire_page}
 
 st.set_page_config(page_title="Satellite Image Classifier", page_icon="🛰️", layout="wide")
 st.title("Satellite Image Classifier")
