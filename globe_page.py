@@ -58,6 +58,7 @@ def current_arrows():
     return arrows
 
 
+@st.cache_data(ttl=600, show_spinner=False)  # also remembers an outage, so reruns do not wait
 def current_map():
     """(layer, note) for the NOAA speed map."""
     try:

@@ -7,4 +7,4 @@ streamlit-folium==0.28.1
 rasterio
 requests==2.34.2
 numcodecs==0.17.1
-pandas==3.1.2
+pandas==3.1.2  # pinned; editing this file restarts the deployed app
