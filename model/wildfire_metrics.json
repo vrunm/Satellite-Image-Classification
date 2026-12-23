@@ -1,0 +1,83 @@
+{
+ "train_years": [
+  2012,
+  2021
+ ],
+ "validation_years": [
+  2022,
+  2022
+ ],
+ "test_years": [
+  2023,
+  2025
+ ],
+ "test_rows": 2092896,
+ "share_of_test_cell_weeks_with_fire": 0.095,
+ "model": {
+  "average_precision": 0.3998,
+  "roc_auc": 0.85,
+  "brier": 0.0695
+ },
+ "usual_rate_baseline": {
+  "average_precision": 0.3855,
+  "roc_auc": 0.8374,
+  "brier": 0.0704
+ },
+ "erc_baseline": {
+  "average_precision": 0.0802,
+  "roc_auc": 0.4588
+ },
+ "calibration": [
+  {
+   "predicted": 0.028,
+   "observed": 0.03,
+   "rows": 1499534
+  },
+  {
+   "predicted": 0.144,
+   "observed": 0.161,
+   "rows": 298105
+  },
+  {
+   "predicted": 0.244,
+   "observed": 0.263,
+   "rows": 146546
+  },
+  {
+   "predicted": 0.345,
+   "observed": 0.355,
+   "rows": 75130
+  },
+  {
+   "predicted": 0.445,
+   "observed": 0.464,
+   "rows": 35403
+  },
+  {
+   "predicted": 0.545,
+   "observed": 0.561,
+   "rows": 19605
+  },
+  {
+   "predicted": 0.645,
+   "observed": 0.674,
+   "rows": 11340
+  },
+  {
+   "predicted": 0.741,
+   "observed": 0.737,
+   "rows": 5146
+  },
+  {
+   "predicted": 0.839,
+   "observed": 0.804,
+   "rows": 1300
+  },
+  {
+   "predicted": 0.916,
+   "observed": 0.806,
+   "rows": 787
+  }
+ ],
+ "trees": 168
+}
