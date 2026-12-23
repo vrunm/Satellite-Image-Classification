@@ -1,0 +1,170 @@
+{
+ "India": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.7611,
+   "roc_auc": 0.9028,
+   "brier": 0.1091
+  },
+  "usual_rate": {
+   "average_precision": 0.7396,
+   "roc_auc": 0.8924,
+   "brier": 0.113
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.7554,
+     "roc_auc": 0.9019,
+     "brier": 0.1103
+    },
+    "usual_rate": {
+     "average_precision": 0.744,
+     "roc_auc": 0.893,
+     "brier": 0.1133
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.766,
+     "roc_auc": 0.9036,
+     "brier": 0.1082
+    },
+    "usual_rate": {
+     "average_precision": 0.7363,
+     "roc_auc": 0.892,
+     "brier": 0.1128
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.2543,
+  "colour_top": 1.0,
+  "trees": 213
+ },
+ "Europe": {
+  "passed": false,
+  "model": {
+   "average_precision": 0.3184,
+   "roc_auc": 0.8865,
+   "brier": 0.0416
+  },
+  "usual_rate": {
+   "average_precision": 0.3276,
+   "roc_auc": 0.8751,
+   "brier": 0.0402
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.3488,
+     "roc_auc": 0.8917,
+     "brier": 0.0414
+    },
+    "usual_rate": {
+     "average_precision": 0.3174,
+     "roc_auc": 0.8773,
+     "brier": 0.0418
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.3,
+     "roc_auc": 0.8823,
+     "brier": 0.0418
+    },
+    "usual_rate": {
+     "average_precision": 0.3364,
+     "roc_auc": 0.8732,
+     "brier": 0.039
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.0492,
+  "colour_top": 0.7,
+  "trees": 92
+ },
+ "Africa": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.8783,
+   "roc_auc": 0.9586,
+   "brier": 0.0601
+  },
+  "usual_rate": {
+   "average_precision": 0.8669,
+   "roc_auc": 0.953,
+   "brier": 0.0618
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.8849,
+     "roc_auc": 0.9605,
+     "brier": 0.0602
+    },
+    "usual_rate": {
+     "average_precision": 0.8753,
+     "roc_auc": 0.9553,
+     "brier": 0.0612
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.874,
+     "roc_auc": 0.9573,
+     "brier": 0.0601
+    },
+    "usual_rate": {
+     "average_precision": 0.8609,
+     "roc_auc": 0.9513,
+     "brier": 0.0622
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.1993,
+  "colour_top": 1.0,
+  "trees": 567
+ },
+ "South America": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.6541,
+   "roc_auc": 0.8924,
+   "brier": 0.089
+  },
+  "usual_rate": {
+   "average_precision": 0.6472,
+   "roc_auc": 0.8887,
+   "brier": 0.0902
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.6916,
+     "roc_auc": 0.8973,
+     "brier": 0.0916
+    },
+    "usual_rate": {
+     "average_precision": 0.6838,
+     "roc_auc": 0.8928,
+     "brier": 0.0923
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.6264,
+     "roc_auc": 0.8897,
+     "brier": 0.087
+    },
+    "usual_rate": {
+     "average_precision": 0.6182,
+     "roc_auc": 0.8859,
+     "brier": 0.0886
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.1676,
+  "colour_top": 1.0,
+  "trees": 192
+ }
+}
