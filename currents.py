@@ -23,7 +23,7 @@ SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.cs
            "?anom[(last)][(0.0)][(-60):4:(60)][(0):4:(359.875)]")
 ALTIMETRY_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.csvp"
 SAVED_URL = "https://raw.githubusercontent.com/vrunm/Satellite-Image-Classification/ocean-cache/"
-TIMEOUT = (5, 120)  # give up quickly on connecting, so the saved copy shows soon
+TIMEOUT = (10, 120)  # give up quickly on connecting, so the saved copy shows soon
 # south, north, west, east. The altimetry cell centres stop 0.125 short of 180.
 WORLD = (-75, 75, -179.875, 179.875)
 EQUATOR_BAND = 5  # degrees; geostrophic currents are unreliable this close to the equator
