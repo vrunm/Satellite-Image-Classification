@@ -144,9 +144,9 @@ def fetch_regional(region):
 
 
 def regional_view():
-    st.write("Surface currents around a whole region, worked out from satellite measurements "
-             "of sea surface height.")
-    region = st.radio("Region", list(BOXES), horizontal=True, key="ocean_region")
+    st.write("Surface currents for the whole world or one region, worked out from satellite "
+             "measurements of sea surface height.")
+    region = st.radio("Region", ["World", *BOXES], horizontal=True, key="ocean_region")
     try:
         u, v, lats, lons, day = fetch_regional(region)
     except requests.RequestException:
@@ -154,17 +154,20 @@ def regional_view():
         return
     st.info(f"Satellite altimetry for {day}. It updates with a delay of a few weeks, "
             "and this is not GOFLOW.")
-    south, north, west, east = BOXES[region]
-    bounds = [[float(lats[0]) - 0.125, float(lons[0]) - 0.125],
-              [float(lats[-1]) + 0.125, float(lons[-1]) + 0.125]]
+    south, north, west, east = BOXES.get(region, currents.WORLD)
+    half = float(lats[1] - lats[0]) / 2  # half a cell, so pixels sit on their centres
+    bounds = [[float(lats[0]) - half, float(lons[0]) - half],
+              [float(lats[-1]) + half, float(lons[-1]) + half]]
     layer = folium.FeatureGroup()
     overlay(np.hypot(u, v), bounds, 0, MAX_SPEED, SPEED_STOPS).add_to(layer)
-    for i in range(4, len(lats), 8):  # every 2 degrees
-        for j in range(4, len(lons), 8):
+    every = 10 if region == "World" else 8  # 5 degrees for the world, else 2
+    for i in range(every // 2, len(lats), every):
+        for j in range(every // 2, len(lons), every):
             if np.hypot(u[i, j], v[i, j]) > 0.15:  # False for NaN
                 arrow(float(lats[i]), float(lons[j]), float(u[i, j]), float(v[i, j]),
-                      1.5, "#111111").add_to(layer)
-    show_map(layer, ((south + north) / 2, (west + east) / 2), 3, f"regional_{region}")
+                      3.0 if region == "World" else 1.5, "#111111").add_to(layer)
+    center = (10, 0) if region == "World" else ((south + north) / 2, (west + east) / 2)
+    show_map(layer, center, 2 if region == "World" else 3, f"regional_{region}")
     legend(0, MAX_SPEED, SPEED_STOPS, "m/s")
     st.caption(
         "Gaps are land, missing data, and the band within 5° of the equator, where this "
