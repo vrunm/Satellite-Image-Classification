@@ -111,7 +111,19 @@ PAGE = """<!doctype html>
 </style>
 <div id="globe"></div>
 <div id="panel"><div id="switches"></div><div id="when"></div></div>
-<script>window.CESIUM_BASE_URL = "__CESIUM__";</script>
+<script>
+window.CESIUM_BASE_URL = "__CESIUM__";
+// Streamlit puts this page in a srcdoc frame, where Cesium takes its own worker names for
+// cross-origin URLs and writes `import "name";`, which never loads. Give those the full path.
+const NativeBlob = window.Blob;
+window.Blob = class extends NativeBlob {
+  constructor(parts, options) {
+    super(parts && parts.map(part => typeof part === "string"
+      ? part.replace(/^import "([A-Za-z0-9]+)";$/, 'import "__CESIUM__Workers/$1.js";')
+      : part), options);
+  }
+};
+</script>
 <script src="__CESIUM__Cesium.js"></script>
 <script>
 const data = __DATA__;
