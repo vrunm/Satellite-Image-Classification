@@ -45,4 +45,10 @@ assert not app.exception, app.exception
 assert len(app.metric) == 2 and len(app.dataframe) == 1
 app.toggle[0].set_value(True).run()
 assert not app.exception, app.exception
+region = next(r for r in app.radio if r.label == "Region")
+for name in region.options[1:]:
+    next(r for r in app.radio if r.label == "Region").set_value(name).run()
+    assert not app.exception, (name, app.exception)
+    assert len(app.metric) == 2 and len(app.dataframe) == 1, name
+    print("fire", name)
 print("ok")

@@ -10,8 +10,10 @@ import pandas as pd
 import requests
 import streamlit as st
 
+import global_fire as gf
 import wildfire as wf
 from ocean_page import legend, overlay, show_map
+from regions import BOXES
 
 ROOT = pathlib.Path(__file__).parent
 STOPS = ["#fff7bc", "#fec44f", "#ec7014", "#cc4c02", "#662506"]
@@ -49,16 +51,23 @@ def week_text(date):
     return f"{first:%-d %B %Y} to {last:%-d %B %Y}"
 
 
-def risk_map(probability, observed=None):
+def risk_map(probability, bounds, center, zoom, top, observed=None, key="fire_map"):
+    """Both grids must be south row first."""
     layer = folium.FeatureGroup()
     # Fade out near zero so the base map stays readable.
     shown = np.where(probability >= 0.02, probability, np.nan)
-    overlay(shown[::-1], wf.BOUNDS, 0, TOP, STOPS).add_to(layer)
+    overlay(shown, bounds, 0, top, STOPS).add_to(layer)
     if observed is not None:
         cells = np.where(observed, 1.0, np.nan)
-        overlay(cells[::-1], wf.BOUNDS, 0, 1, ["#1d4ed8", "#1d4ed8"]).add_to(layer)
-    show_map(layer, (38.5, -96.0), 4, "fire_map")
-    legend(0, TOP, STOPS, "or higher: modelled chance of a detected fire")
+        overlay(cells, bounds, 0, 1, ["#1d4ed8", "#1d4ed8"]).add_to(layer)
+    show_map(layer, center, zoom, key)
+    legend(0, top, STOPS, "or higher: modelled chance of a detected fire")
+
+
+def us_map(probability, observed=None):
+    # The US grid is stored north row first.
+    risk_map(probability[::-1], wf.BOUNDS, (38.5, -96.0), 4, TOP,
+             None if observed is None else observed[::-1])
 
 
 def latest_view():
@@ -69,11 +78,11 @@ def latest_view():
                  "or look at past weeks.")
         return
     st.write(f"**{week_text(date)}**, predicted from weather up to {date:%-d %B}.")
-    risk_map(probability)
+    us_map(probability)
 
 
-def past_view():
-    data = load_test_weeks()
+def past_weeks(data, show_map_of):
+    """Week picker and map for stored test predictions."""
     dates = [dt.date.fromisoformat(d) for d in data["dates"]]
     peak = int(data["observed"].sum(axis=(1, 2)).argmax())
     date = st.selectbox("Week", dates, index=peak, format_func=week_text)
@@ -81,13 +90,18 @@ def past_view():
     probability = np.where(data["predicted"][k] == 255, np.nan, data["predicted"][k] / 200)
     seen = data["observed"][k] & ~np.isnan(probability)
     show = st.toggle("Show where satellites then detected fire (blue)")
-    risk_map(probability, seen if show else None)
+    show_map_of(probability, seen if show else None)
     top = np.nan_to_num(probability) >= 0.3
     first, second = st.columns(2)
     first.metric("Cells with a detected fire", f"{int(seen.sum()):,}")
     second.metric("Fire cells among those rated 30% or more",
                   f"{seen[top].mean():.0%}" if top.any() else "none rated that high")
-    st.caption("These weeks are from 2023 to 2025, which the model did not train on.")
+    st.caption(f"These weeks are from {dates[0].year} to {dates[-1].year}, "
+               "which the model did not train on.")
+
+
+def past_view():
+    past_weeks(load_test_weeks(), us_map)
 
 
 def accuracy():
@@ -110,7 +124,103 @@ def accuracy():
 VIEWS = {"Past weeks": past_view, "Latest forecast": latest_view}
 
 
+def slug(region):
+    return region.lower().replace(" ", "_")
+
+
+def global_regions():
+    """Regions whose model passed and was saved."""
+    return [r for r in BOXES if (ROOT / "model" / f"fire_{slug(r)}.onnx").exists()]
+
+
+@st.cache_resource
+def load_region(region):
+    session = ort.InferenceSession(str(ROOT / "model" / f"fire_{slug(region)}.onnx"),
+                                   providers=["CPUExecutionProvider"])
+    with np.load(ROOT / "model" / f"fire_{slug(region)}_usual.npz") as data:
+        return session, data["mask"], data["usual"].astype(np.float32)
+
+
+@st.cache_data(max_entries=2)
+def load_region_weeks(region):
+    with np.load(ROOT / "wildfire_data" / f"{slug(region)}.npz") as data:
+        return {name: data[name] for name in data.files}
+
+
+@st.cache_resource(ttl=6 * 3600, show_spinner="Fetching 30 days of weather...")
+def recent_weather():
+    """Worldwide, so one download serves every region."""
+    return gf.fetch_recent()
+
+
+def predict_region(region, weather, date):
+    session, mask, usual = load_region(region)
+    lats, lons = gf.grid(region)
+    row, col = np.nonzero(mask)
+    wrow, wcol = gf.weather_index(lats[row], lons[col])
+    x = gf.features({n: v[:, wrow, wcol] for n, v in weather.items()}, date,
+                    lats[row].astype(np.float32), lons[col].astype(np.float32),
+                    usual[gf.mid_month(date), row, col])
+    ok = np.isfinite(x).all(axis=1)
+    grid = np.full(mask.shape, np.nan)
+    grid[row[ok], col[ok]] = session.run(None, {session.get_inputs()[0].name: x[ok]})[1][:, 1]
+    return grid
+
+
+def region_page(region):
+    metrics = json.loads((ROOT / "model" / "fire_global_metrics.json").read_text())[region]
+    crop = (" In India many detections are farmers burning crop residue."
+            if region == "India" else "")
+    official = ("[EFFIS](https://forest-fire.emergency.copernicus.eu/)" if region == "Europe"
+                else "[GWIS](https://gwis.jrc.ec.europa.eu/)")
+    st.write(f"A machine learning estimate of where satellites are likely to detect vegetation "
+             f"fire in {region} in a 7-day period, on cells about 25 km across.")
+    st.warning("Not for safety or evacuation decisions. It does not predict where a particular "
+               "fire starts, how big it gets or where it spreads, and it counts planned and "
+               f"farm burns.{crop} Follow local authorities; see also {official}.")
+    south, north, west, east = BOXES[region]
+
+    def draw(probability, observed=None):
+        risk_map(probability, gf.bounds(region), ((south + north) / 2, (west + east) / 2),
+                 4 if region == "India" else 3, metrics["colour_top"], observed,
+                 key=f"fire_{slug(region)}")
+
+    if st.radio("Show", ["Past weeks", "Latest forecast"], horizontal=True,
+                key="fire_view") == "Past weeks":
+        past_weeks(load_region_weeks(region), draw)
+    else:
+        try:
+            weather, date = recent_weather()
+        except (requests.RequestException, ValueError):
+            st.error("The weather service could not be reached. Try again shortly, "
+                     "or look at past weeks.")
+        else:
+            st.write(f"**{week_text(date)}**, predicted from weather up to {date:%-d %B}.")
+            draw(predict_region(region, weather, date))
+    st.subheader("How good is it?")
+    st.write(f"Tested on 2024 and 2025. {metrics['share_of_test_cell_weeks_with_fire']:.1%} of "
+             "cell-weeks had a fire. Higher is better except for the Brier score. "
+             "**Compare the model with the usual rate: the gap is what the weather adds.**")
+    st.dataframe(pd.DataFrame(
+        [{"Method": name, "Average precision": s["average_precision"], "ROC AUC": s["roc_auc"],
+          "Brier score": s["brier"]} for name, s in
+         (("This model", metrics["model"]),
+          ("Usual rate for the cell and month", metrics["usual_rate"]))]),
+        hide_index=True, width="stretch")
+    st.caption("Fire detections: NASA FIRMS, VIIRS on Suomi NPP. Weather: "
+               "[NASA POWER](https://power.larc.nasa.gov/). Region outlines: Natural Earth.")
+
+
 def wildfire_page():
+    region = st.radio("Region", ["United States", *global_regions()], horizontal=True,
+                      key="fire_region")
+    if region == "United States":
+        us_page()
+    else:
+        region_page(region)
+
+
+def us_page():
     st.write("A machine learning estimate of where satellites are likely to detect vegetation "
              "fire in a 7-day period, on cells about 25 km across. Contiguous US only.")
     st.warning("Not for safety or evacuation decisions. It does not predict where a particular "
