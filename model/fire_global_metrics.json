@@ -166,5 +166,215 @@
   "share_of_test_cell_weeks_with_fire": 0.1676,
   "colour_top": 1.0,
   "trees": 192
+ },
+ "Canada and Alaska": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.1383,
+   "roc_auc": 0.9384,
+   "brier": 0.0075
+  },
+  "usual_rate": {
+   "average_precision": 0.1086,
+   "roc_auc": 0.7995,
+   "brier": 0.0078
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.1436,
+     "roc_auc": 0.9355,
+     "brier": 0.0073
+    },
+    "usual_rate": {
+     "average_precision": 0.1119,
+     "roc_auc": 0.7964,
+     "brier": 0.0075
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.1354,
+     "roc_auc": 0.9407,
+     "brier": 0.0077
+    },
+    "usual_rate": {
+     "average_precision": 0.1066,
+     "roc_auc": 0.8017,
+     "brier": 0.0079
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.0082,
+  "colour_top": 0.2,
+  "trees": 180
+ },
+ "Mexico and Central America": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.7593,
+   "roc_auc": 0.9039,
+   "brier": 0.0957
+  },
+  "usual_rate": {
+   "average_precision": 0.7465,
+   "roc_auc": 0.9006,
+   "brier": 0.0979
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.7968,
+     "roc_auc": 0.9141,
+     "brier": 0.0917
+    },
+    "usual_rate": {
+     "average_precision": 0.7879,
+     "roc_auc": 0.9116,
+     "brier": 0.0932
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.7248,
+     "roc_auc": 0.8955,
+     "brier": 0.0988
+    },
+    "usual_rate": {
+     "average_precision": 0.7118,
+     "roc_auc": 0.8915,
+     "brier": 0.1015
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.2196,
+  "colour_top": 1.0,
+  "trees": 227
+ },
+ "Australia and Oceania": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.4548,
+   "roc_auc": 0.885,
+   "brier": 0.052
+  },
+  "usual_rate": {
+   "average_precision": 0.434,
+   "roc_auc": 0.8669,
+   "brier": 0.0531
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.4714,
+     "roc_auc": 0.8941,
+     "brier": 0.0497
+    },
+    "usual_rate": {
+     "average_precision": 0.452,
+     "roc_auc": 0.8779,
+     "brier": 0.0507
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.4434,
+     "roc_auc": 0.8786,
+     "brier": 0.0538
+    },
+    "usual_rate": {
+     "average_precision": 0.421,
+     "roc_auc": 0.859,
+     "brier": 0.055
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.0743,
+  "colour_top": 0.7,
+  "trees": 262
+ },
+ "Russia": {
+  "passed": false,
+  "model": {
+   "average_precision": 0.2692,
+   "roc_auc": 0.9346,
+   "brier": 0.0151
+  },
+  "usual_rate": {
+   "average_precision": 0.2781,
+   "roc_auc": 0.9011,
+   "brier": 0.0143
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.2915,
+     "roc_auc": 0.9356,
+     "brier": 0.0162
+    },
+    "usual_rate": {
+     "average_precision": 0.2741,
+     "roc_auc": 0.8917,
+     "brier": 0.0159
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.2553,
+     "roc_auc": 0.9334,
+     "brier": 0.0142
+    },
+    "usual_rate": {
+     "average_precision": 0.2827,
+     "roc_auc": 0.9098,
+     "brier": 0.0131
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.0163,
+  "colour_top": 0.5,
+  "trees": 215
+ },
+ "Rest of Asia": {
+  "passed": true,
+  "model": {
+   "average_precision": 0.608,
+   "roc_auc": 0.9251,
+   "brier": 0.0481
+  },
+  "usual_rate": {
+   "average_precision": 0.5874,
+   "roc_auc": 0.916,
+   "brier": 0.0496
+  },
+  "by_year": {
+   "2024": {
+    "model": {
+     "average_precision": 0.6457,
+     "roc_auc": 0.9318,
+     "brier": 0.0469
+    },
+    "usual_rate": {
+     "average_precision": 0.6289,
+     "roc_auc": 0.9243,
+     "brier": 0.0481
+    }
+   },
+   "2025": {
+    "model": {
+     "average_precision": 0.5773,
+     "roc_auc": 0.9197,
+     "brier": 0.0491
+    },
+    "usual_rate": {
+     "average_precision": 0.5545,
+     "roc_auc": 0.9094,
+     "brier": 0.0508
+    }
+   }
+  },
+  "share_of_test_cell_weeks_with_fire": 0.0826,
+  "colour_top": 0.9,
+  "trees": 413
  }
 }

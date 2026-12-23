@@ -3,7 +3,7 @@ name: Train global fire models
 on:
   workflow_dispatch:
   push:
-    branches: [global-fire]
+    branches: [global-fire-2]
     paths: [global_fire.py, regions.py, training/train_fire_global.py, training/requirements-train-fire-global.txt, .github/workflows/train-fire-global.yml]
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

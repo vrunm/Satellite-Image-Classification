@@ -29,7 +29,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import global_fire as gf  # noqa: E402
-from regions import BOXES  # noqa: E402
+from regions import FIRE_BOXES as BOXES  # noqa: E402
 
 ZIP = ("https://firms.modaps.eosdis.nasa.gov/data/country/zips/"
        "viirs-snpp_{y}_all_countries.zip")
@@ -44,8 +44,18 @@ TRAIN_ROWS, TEST_ROWS = 3_000_000, 3_000_000
 def land_mask(region, countries):
     """(lat, lon) bool: cell centres inside the region's countries."""
     def wanted(p):
-        if region == "India":
-            return p["ADMIN"] == "India"
+        name, continent = p["ADMIN"], p["CONTINENT"]
+        if region in ("India", "Russia"):
+            return name == region
+        if region == "Canada and Alaska":
+            return name in ("Canada", "United States of America")
+        if region == "Mexico and Central America":
+            return continent == "North America" and name not in (
+                "United States of America", "Canada", "Greenland")
+        if region == "Australia and Oceania":
+            return continent == "Oceania"
+        if region == "Rest of Asia":
+            return continent == "Asia" and name != "India"
         # French Guiana is part of France's outline; the box drops the rest.
         return p["CONTINENT"] == region or (region == "South America" and p["ADMIN"] == "France")
 
@@ -62,13 +72,30 @@ def land_mask(region, countries):
             for hole in rings[1:]:
                 hit &= ~Path(hole).contains_points(points)
             inside |= hit
-    return inside.reshape(len(lats), len(lons))
+    inside = inside.reshape(len(lats), len(lons))
+    if region == "Canada and Alaska":  # the US model already covers the lower 48
+        inside &= ~((lats < 50)[:, None] & (lons < -66)[None, :] & us_outline(countries, points,
+                                                                           inside.shape))
+    return inside
 
 
-def read_fires(work):
+def us_outline(countries, points, shape):
+    """(lat, lon) bool: cell centres inside the United States."""
+    inside = np.zeros(len(points), bool)
+    for feature in countries["features"]:
+        if feature["properties"]["ADMIN"] == "United States of America":
+            geometry = feature["geometry"]
+            polygons = (geometry["coordinates"] if geometry["type"] == "MultiPolygon"
+                        else [geometry["coordinates"]])
+            for rings in polygons:
+                inside |= Path(rings[0]).contains_points(points)
+    return inside.reshape(shape)
+
+
+def read_fires(work, regions):
     """{region: (days, lat, lon) bool} and the worldwide detections per day."""
     days = (END - FIRST).days + 1
-    grids = {r: np.zeros((days, *[len(a) for a in gf.grid(r)]), bool) for r in BOXES}
+    grids = {r: np.zeros((days, *[len(a) for a in gf.grid(r)]), bool) for r in regions}
     per_day = np.zeros(days, np.int64)
     for year in range(FIRST.year, END.year + 1):
         path = work / "fires.zip"
@@ -217,12 +244,17 @@ def main():
     work = parser.parse_args().work
     work.mkdir(parents=True, exist_ok=True)
     countries = requests.get(COUNTRIES, timeout=120).json()
-    fires, per_day = read_fires(work)
+    # Regions already scored keep their result. Rerunning a failed one until it
+    # passes would make the test years meaningless.
+    path = ROOT / "model" / "fire_global_metrics.json"
+    results = json.loads(path.read_text()) if path.exists() else {}
+    todo = [r for r in BOXES if r not in results]
+    fires, per_day = read_fires(work, todo)
     bad = outages(per_day)
     stores = {p: gf.Store(p, "temporal") for p in ("merra2", "geosit")}
-    results = {region: train(region, fires.pop(region), bad, land_mask(region, countries), stores)
-               for region in BOXES}
-    (ROOT / "model" / "fire_global_metrics.json").write_text(json.dumps(results, indent=1) + "\n")
+    for region in todo:
+        results[region] = train(region, fires.pop(region), bad, land_mask(region, countries), stores)
+        path.write_text(json.dumps(results, indent=1) + "\n")
 
 
 if __name__ == "__main__":
