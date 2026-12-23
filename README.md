@@ -17,6 +17,7 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 - **Upload an image:** classify your own tile or one of the examples.
 - **Model results:** test metrics and the check on live imagery.
 - **Ocean currents:** three views, described below.
+- **Wildfire risk:** a model's 7-day estimate for the contiguous US, described below.
 
 ### Ocean currents
 | View | What it shows | Source |
@@ -26,6 +27,18 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 | El Niño / La Niña | Sea surface temperature anomaly map and NOAA's relative Oceanic Niño Index. | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
 
 The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
+
+### Wildfire risk
+Gradient-boosted trees estimate, for each cell about 25 km across, the chance that satellites detect a vegetation fire in the next 7 days.
+
+- **Labels:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) VIIRS detections.
+- **Inputs:** 30 days of [gridMET](https://www.climatologylab.org/gridmet.html) weather and fuel moisture, the season, the location and how often the cell usually has fire in that month.
+- **Split by year:** trained on 2012 to 2021, validated on 2022, tested on 2023 to 2025.
+- **Views:** past test weeks with the detected fires, and a forecast from the latest weather.
+
+**Limits:** not for safety or evacuation decisions. It predicts detected fire, including planned and farm burns, not ignition cause, size or spread. It is inspired by the [NCDP overview](https://ncdp.columbia.edu/ncdp-perspectives/ai-for-wildfires-and-heatwaves/) of AI for wildfires, and is not one of the models named there.
+
+To retrain it, run the **Train wildfire model** workflow from the Actions tab.
 
 ### Model
 MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
@@ -70,6 +83,8 @@ To deploy your own copy, create an app at [share.streamlit.io](https://share.str
 | `ocean_page.py`, `currents.py` | Ocean currents page and its data sources |
 | `ocean_data/goflow_gulfstream.npz` | GOFLOW output shown in the app |
 | `training/make_currents.py` | Builds that file from the Zenodo download |
+| `wildfire.py`, `wildfire_page.py` | Wildfire features and page |
+| `training/train_fire.py` | Trains, evaluates and exports the wildfire model |
 | `training/train.py` | Trains, evaluates and exports the model |
 | `training/map_check.py` | Checks the model on live imagery |
 | `training/make_examples.py` | Picks the example images |

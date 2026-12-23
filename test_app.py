@@ -40,4 +40,9 @@ assert not app.exception, app.exception
 assert app.select_slider[0].options, "no GOFLOW frames"
 app.select_slider[0].set_value(app.select_slider[0].options[-1]).run()
 assert not app.exception, app.exception
+app.sidebar.radio[0].set_value("Wildfire risk").run()
+assert not app.exception, app.exception
+assert len(app.metric) == 2 and len(app.dataframe) == 1
+app.toggle[0].set_value(True).run()
+assert not app.exception, app.exception
 print("ok")

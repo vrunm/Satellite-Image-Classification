@@ -1,0 +1,30 @@
+name: Train wildfire model
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [wildfire-risk]
+    paths: [wildfire.py, training/train_fire.py, training/requirements-train-fire.txt, .github/workflows/train-fire.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r training/requirements-train-fire.txt pytest
+      - run: python -m pytest test_wildfire.py -q
+      - run: python -u training/train_fire.py --cache "$RUNNER_TEMP/fire"
+      - name: Commit the model for the app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f model/wildfire.onnx model/wildfire_metrics.json model/wildfire_usual_rate.npz wildfire_data/test_weeks.npz
+          git diff --cached --quiet || git commit -m "Add wildfire model, metrics and test weeks"
+          git push
