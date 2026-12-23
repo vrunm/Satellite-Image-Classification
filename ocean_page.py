@@ -9,6 +9,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 import currents
+from regions import BOXES
 
 GOFLOW_FILE = pathlib.Path(__file__).parent / "ocean_data" / "goflow_gulfstream.npz"
 SPEED_STOPS = ["#0d2c6b", "#1f78b4", "#35b779", "#fde725", "#e6550d"]
@@ -137,6 +138,40 @@ def live_view():
         "Information ([doi](https://doi.org/10.48670/moi-00016)).")
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner="Fetching currents...")
+def fetch_regional(region):
+    return currents.regional(region)
+
+
+def regional_view():
+    st.write("Surface currents around a whole region, worked out from satellite measurements "
+             "of sea surface height.")
+    region = st.radio("Region", list(BOXES), horizontal=True, key="ocean_region")
+    try:
+        u, v, lats, lons, day = fetch_regional(region)
+    except requests.RequestException:
+        st.error("NOAA's current service could not be reached. Try again shortly.")
+        return
+    st.info(f"Satellite altimetry for {day}. It updates with a delay of a few weeks, "
+            "and this is not GOFLOW.")
+    south, north, west, east = BOXES[region]
+    bounds = [[float(lats[0]) - 0.125, float(lons[0]) - 0.125],
+              [float(lats[-1]) + 0.125, float(lons[-1]) + 0.125]]
+    layer = folium.FeatureGroup()
+    overlay(np.hypot(u, v), bounds, 0, MAX_SPEED, SPEED_STOPS).add_to(layer)
+    for i in range(4, len(lats), 8):  # every 2 degrees
+        for j in range(4, len(lons), 8):
+            if np.hypot(u[i, j], v[i, j]) > 0.15:  # False for NaN
+                arrow(float(lats[i]), float(lons[j]), float(u[i, j]), float(v[i, j]),
+                      1.5, "#111111").add_to(layer)
+    show_map(layer, ((south + north) / 2, (west + east) / 2), 3, f"regional_{region}")
+    legend(0, MAX_SPEED, SPEED_STOPS, "m/s")
+    st.caption(
+        "Gaps are land, missing data, and the band within 5° of the equator, where this "
+        "method does not work. It leaves out wind-driven and tidal flow and is poor near "
+        "coasts. NOAA CoastWatch geostrophic currents (experimental). Not for navigation.")
+
+
 @st.cache_data(ttl=6 * 3600, show_spinner="Fetching sea temperatures...")
 def fetch_anomaly():
     return currents.sst_anomaly()
@@ -186,6 +221,7 @@ def enso_view():
 
 
 VIEWS = {"GOFLOW: Gulf Stream": goflow_view, "Live currents": live_view,
+         "Regional maps": regional_view,
          "El Niño / La Niña": enso_view}
 
 

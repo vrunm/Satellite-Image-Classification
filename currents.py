@@ -3,6 +3,8 @@
 - Live currents: Open-Meteo Marine API (MeteoFrance SMOC, a numerical model).
   Free for non-commercial use: https://open-meteo.com/en/terms
 - Sea surface temperature anomaly: NOAA OISST v2.1, from CoastWatch ERDDAP.
+- Regional current maps: NOAA CoastWatch geostrophic currents from satellite
+  altimetry.
 - El Nino index: NOAA Climate Prediction Center's relative Oceanic Nino Index.
 """
 import io
@@ -11,9 +13,13 @@ import numpy as np
 import pandas as pd
 import requests
 
+from regions import BOXES
+
 MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csvp"
            "?anom[(last)][(0.0)][(-60):4:(60)][(0):4:(359.875)]")
+ALTIMETRY_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.csvp"
+EQUATOR_BAND = 5  # degrees; geostrophic currents are unreliable this close to the equator
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 
 
@@ -57,6 +63,29 @@ def sst_anomaly():
     lats, lons = grid.index.to_numpy(), grid.columns.to_numpy()
     bounds = [[lats[0] - 0.5, 0], [lats[-1] + 0.5, 360]]
     return grid.to_numpy(), bounds, table["time"].iloc[0][:10]
+
+
+def regional(region):
+    """(u, v, lats, lons, date) in m/s for a region, south row first.
+
+    NaN on land, where altimetry has no value, and near the equator.
+    """
+    south, north, west, east = BOXES[region]
+    window = f"[(last)][({south}):({north})][({west}):({east})]"
+    response = requests.get(f"{ALTIMETRY_URL}?ugos{window},vgos{window}", timeout=120)
+    response.raise_for_status()
+    return parse_regional(response.text)
+
+
+def parse_regional(text):
+    table = pd.read_csv(io.StringIO(text))
+    table.columns = [name.split(" ")[0] for name in table.columns]
+    u, v = (table.pivot(index="latitude", columns="longitude", values=name)
+            for name in ("ugos", "vgos"))
+    lats, lons = u.index.to_numpy(), u.columns.to_numpy()
+    equator = (np.abs(lats) < EQUATOR_BAND)[:, None]
+    u, v = (np.where(equator, np.nan, grid.to_numpy()) for grid in (u, v))
+    return u, v, lats, lons, table["time"].iloc[0][:10]
 
 
 def phase(index):
