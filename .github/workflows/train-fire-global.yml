@@ -1,0 +1,29 @@
+name: Train global fire models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [global-fire]
+    paths: [global_fire.py, regions.py, training/train_fire_global.py, training/requirements-train-fire-global.txt, .github/workflows/train-fire-global.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r training/requirements-train-fire-global.txt
+      - run: python -u training/train_fire_global.py --work "$RUNNER_TEMP/fire"
+      - name: Commit the models for the app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f model/fire_* wildfire_data
+          git diff --cached --quiet || git commit -m "Add regional fire models, metrics and test weeks"
+          git push
