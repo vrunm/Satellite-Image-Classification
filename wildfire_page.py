@@ -13,7 +13,7 @@ import streamlit as st
 import global_fire as gf
 import wildfire as wf
 from ocean_page import legend, overlay, show_map
-from regions import BOXES
+from regions import FIRE_BOXES as BOXES
 
 ROOT = pathlib.Path(__file__).parent
 STOPS = ["#fff7bc", "#fec44f", "#ec7014", "#cc4c02", "#662506"]
