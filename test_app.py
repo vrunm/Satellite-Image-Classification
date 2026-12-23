@@ -35,4 +35,9 @@ for path in examples:
 app.sidebar.radio[0].set_value("Model results").run()
 assert not app.exception, app.exception
 assert len(app.metric) == 2 and len(app.dataframe) == 3
+app.sidebar.radio[0].set_value("Ocean currents").run()
+assert not app.exception, app.exception
+assert app.select_slider[0].options, "no GOFLOW frames"
+app.select_slider[0].set_value(app.select_slider[0].options[-1]).run()
+assert not app.exception, app.exception
 print("ok")
