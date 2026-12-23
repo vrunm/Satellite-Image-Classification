@@ -17,7 +17,7 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 - **Upload an image:** classify your own tile or one of the examples.
 - **Model results:** test metrics and the check on live imagery.
 - **Ocean currents:** four views, described below.
-- **Wildfire risk:** a model's 7-day estimate for the contiguous US, described below.
+- **Wildfire risk:** models' 7-day estimates for the contiguous US, India, Africa and South America, described below.
 
 ### Ocean currents
 | View | What it shows | Source |
@@ -30,6 +30,8 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
 ### Wildfire risk
+There is one model per region. The text and table below describe the US model; the others follow.
+
 Gradient-boosted trees estimate, for each cell about 25 km across, the chance that satellites detect a vegetation fire in the next 7 days.
 
 - **Labels:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) VIIRS detections.
@@ -48,6 +50,18 @@ Gradient-boosted trees estimate, for each cell about 25 km across, the chance th
 **Limits:** not for safety or evacuation decisions. It predicts detected fire, including planned and farm burns, not ignition cause, size or spread. It is inspired by the [NCDP overview](https://ncdp.columbia.edu/ncdp-perspectives/ai-for-wildfires-and-heatwaves/) of AI for wildfires, and is not one of the models named there.
 
 To retrain it, run the **Train wildfire model** workflow from the Actions tab.
+
+#### India, Africa and South America
+The same idea with [NASA POWER](https://power.larc.nasa.gov/) weather and soil wetness on a 0.5° × 0.625° grid. Trained on MERRA-2 weather 2012 to 2022, stopped early on 2023, and tested on 2024 and 2025 with GEOS-IT weather, which is what the app uses. A region is published only if it beats the usual rate on both average precision and Brier score in each test year.
+
+| Region | Average precision: model / usual rate | Brier score: model / usual rate | Published |
+| :--- | :---: | :---: | :---: |
+| India | 0.761 / 0.740 | 0.1091 / 0.1130 | Yes |
+| Africa | 0.878 / 0.867 | 0.0601 / 0.0618 | Yes |
+| South America | 0.654 / 0.647 | 0.0890 / 0.0902 | Yes |
+| Europe | 0.318 / 0.328 | 0.0416 / 0.0402 | **No**: worse than the usual rate in 2025 |
+
+The margins are small: these maps mostly show where and when fires usually happen. Many detections are farm or savanna burning, not wildfire. To retrain, run the **Train global fire models** workflow.
 
 ### Model
 MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
@@ -94,6 +108,8 @@ To deploy your own copy, create an app at [share.streamlit.io](https://share.str
 | `training/make_currents.py` | Builds that file from the Zenodo download |
 | `wildfire.py`, `wildfire_page.py` | Wildfire features and page |
 | `training/train_fire.py` | Trains, evaluates and exports the wildfire model |
+| `global_fire.py`, `regions.py` | Features and regions for the models outside the US |
+| `training/train_fire_global.py` | Trains and gates those models |
 | `training/train.py` | Trains, evaluates and exports the model |
 | `training/map_check.py` | Checks the model on live imagery |
 | `training/make_examples.py` | Picks the example images |
