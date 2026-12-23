@@ -19,6 +19,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csvp"
            "?anom[(last)][(0.0)][(-60):4:(60)][(0):4:(359.875)]")
 ALTIMETRY_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.csvp"
+WORLD = (-75, 75, -180, 180)  # south, north, west, east
 EQUATOR_BAND = 5  # degrees; geostrophic currents are unreliable this close to the equator
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 
@@ -70,8 +71,9 @@ def regional(region):
 
     NaN on land, where altimetry has no value, and near the equator.
     """
-    south, north, west, east = BOXES[region]
-    window = f"[(last)][({south}):({north})][({west}):({east})]"
+    south, north, west, east = BOXES.get(region, WORLD)
+    step = 1 if region in BOXES else 2  # half the detail for the whole world
+    window = f"[(last)][({south}):{step}:({north})][({west}):{step}:({east})]"
     response = requests.get(f"{ALTIMETRY_URL}?ugos{window},vgos{window}", timeout=120)
     response.raise_for_status()
     return parse_regional(response.text)
