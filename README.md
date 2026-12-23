@@ -31,6 +31,20 @@ If NOAA CoastWatch is down, the regional maps and the sea temperature map show a
 
 The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
+### Live Earth
+A 3D globe ([CesiumJS](https://cesium.com/platform/cesiumjs/)) that puts these in one view, each with its own switch:
+
+| Layer | What it is |
+|---|---|
+| Daily satellite picture | NOAA-20 true colour from [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), yesterday by default |
+| Clouds | Latest infrared from GOES-East, GOES-West and Himawari (nothing frequent over Europe, Africa or much of India) |
+| Active fires | NOAA-20 VIIRS heat detections for the chosen day and the next |
+| Fire risk forecast | The published models below, computed when switched on |
+| Current arrows | Open-Meteo model currents on a sparse worldwide grid |
+| Current speed map | NOAA altimetry, or its saved copy |
+
+It is not instant: pictures and detections are hours old. The globe is smooth, with no 3D terrain or buildings.
+
 ### Wildfire risk
 There is one model per region. The text and table below describe the US model; the others follow.
 

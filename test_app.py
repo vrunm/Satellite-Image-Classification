@@ -51,4 +51,7 @@ for name in region.options[1:]:
     assert not app.exception, (name, app.exception)
     assert len(app.metric) == 2 and len(app.dataframe) == 1, name
     print("fire", name)
+app.sidebar.radio[0].set_value("Live Earth").run()
+assert not app.exception, app.exception
+assert app.date_input, "no day picker"
 print("ok")
