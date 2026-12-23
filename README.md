@@ -17,7 +17,7 @@ The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmou
 - **Upload an image:** classify your own tile or one of the examples.
 - **Model results:** test metrics and the check on live imagery.
 - **Ocean currents:** four views, described below.
-- **Wildfire risk:** models' 7-day estimates for the contiguous US, India, Africa and South America, described below.
+- **Wildfire risk:** models' 7-day estimates for most of the world's land except Europe and Russia, described below.
 
 ### Ocean currents
 | View | What it shows | Source |
@@ -51,7 +51,7 @@ Gradient-boosted trees estimate, for each cell about 25 km across, the chance th
 
 To retrain it, run the **Train wildfire model** workflow from the Actions tab.
 
-#### India, Africa and South America
+#### Outside the contiguous US
 The same idea with [NASA POWER](https://power.larc.nasa.gov/) weather and soil wetness on a 0.5° × 0.625° grid. Trained on MERRA-2 weather 2012 to 2022, stopped early on 2023, and tested on 2024 and 2025 with GEOS-IT weather, which is what the app uses. A region is published only if it beats the usual rate on both average precision and Brier score in each test year.
 
 | Region | Average precision: model / usual rate | Brier score: model / usual rate | Published |
@@ -59,9 +59,14 @@ The same idea with [NASA POWER](https://power.larc.nasa.gov/) weather and soil w
 | India | 0.761 / 0.740 | 0.1091 / 0.1130 | Yes |
 | Africa | 0.878 / 0.867 | 0.0601 / 0.0618 | Yes |
 | South America | 0.654 / 0.647 | 0.0890 / 0.0902 | Yes |
+| Canada and Alaska | 0.138 / 0.109 | 0.0075 / 0.0078 | Yes |
+| Mexico and Central America | 0.759 / 0.747 | 0.0957 / 0.0979 | Yes |
+| Australia and Oceania | 0.455 / 0.434 | 0.0520 / 0.0531 | Yes |
+| Rest of Asia | 0.608 / 0.587 | 0.0481 / 0.0496 | Yes |
+| Russia | 0.269 / 0.278 | 0.0151 / 0.0143 | **No**: worse than the usual rate in 2025 |
 | Europe | 0.318 / 0.328 | 0.0416 / 0.0402 | **No**: worse than the usual rate in 2025 |
 
-The margins are small: these maps mostly show where and when fires usually happen. Many detections are farm or savanna burning, not wildfire. To retrain, run the **Train global fire models** workflow.
+Antarctica and Greenland have no model. The margins are small: these maps mostly show where and when fires usually happen. Many detections are farm or savanna burning, not wildfire. To retrain, run the **Train global fire models** workflow.
 
 ### Model
 MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
