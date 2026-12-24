@@ -7,7 +7,7 @@ import requests
 from rasterio.windows import Window
 from rasterio.warp import transform
 
-from landcover import SIZE
+from satapp.landcover.classes import SIZE
 
 SEARCH_URL = "https://earth-search.aws.element84.com/v1/search"
 ATTRIBUTION = "Contains modified Copernicus Sentinel data, via Element84 Earth Search"

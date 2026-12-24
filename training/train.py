@@ -19,7 +19,7 @@ from torch import nn
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from landcover import CLASSES, to_array  # noqa: E402
+from satapp.landcover.classes import CLASSES, to_array  # noqa: E402
 from make_examples import make_examples  # noqa: E402
 
 SEED = 42

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [wildfire-risk]
-    paths: [wildfire.py, training/train_fire.py, training/requirements-train-fire.txt, .github/workflows/train-fire.yml]
+    paths: [satapp/wildfire/us.py, training/train_fire.py, training/requirements-train-fire.txt, .github/workflows/train-fire.yml]
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r training/requirements-train-fire.txt pytest
-      - run: python -m pytest test_wildfire.py -q
+      - run: python -m pytest tests/test_wildfire.py -q
       - run: python -u training/train_fire.py --cache "$RUNNER_TEMP/fire"
       - name: Commit the model for the app
         run: |

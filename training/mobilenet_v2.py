@@ -1,6 +1,6 @@
-"""MobileNetV2 transfer learning, from 2.satellite-image-classification-mobile-netv2.ipynb.
+"""MobileNetV2 transfer learning on the four class dataset.
 
-As in the notebook, the ImageNet base is frozen and there is no validation split,
+The ImageNet base is frozen and there is no validation split,
 so the accuracy printed during training is training accuracy.
 """
 from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2

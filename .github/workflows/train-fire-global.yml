@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [global-fire-2]
-    paths: [global_fire.py, regions.py, training/train_fire_global.py, training/requirements-train-fire-global.txt, .github/workflows/train-fire-global.yml]
+    paths: [satapp/wildfire/worldwide.py, satapp/regions.py, training/train_fire_global.py, training/requirements-train-fire-global.txt, .github/workflows/train-fire-global.yml]
 
 permissions:
   contents: write

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_examples(model_path, out):
-    from landcover import CLASSES, to_array
+    from satapp.landcover.classes import CLASSES, to_array
 
     data = torchvision.datasets.EuroSAT(root=str(ROOT / "data"), download=True)
     files = {Path(path).stem: (path, label) for path, label in data.samples}

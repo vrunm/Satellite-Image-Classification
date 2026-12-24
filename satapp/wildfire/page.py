@@ -1,7 +1,6 @@
 """The "Wildfire risk" page."""
 import datetime as dt
 import json
-import pathlib
 
 import folium
 import numpy as np
@@ -10,12 +9,12 @@ import pandas as pd
 import requests
 import streamlit as st
 
-import global_fire as gf
-import wildfire as wf
-from ocean_page import legend, overlay, show_map
-from regions import FIRE_BOXES as BOXES
+from satapp.ocean.page import legend, overlay, show_map
+from satapp.paths import ROOT
+from satapp.regions import FIRE_BOXES as BOXES
+from satapp.wildfire import us as wf
+from satapp.wildfire import worldwide as gf
 
-ROOT = pathlib.Path(__file__).parent
 STOPS = ["#fff7bc", "#fec44f", "#ec7014", "#cc4c02", "#662506"]
 TOP = 0.6  # probability at the top of the colour scale
 

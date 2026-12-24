@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [map-search]
-    paths: [satellite.py, training/map_check.py, .github/workflows/map-check.yml]
+    paths: [satapp/landcover/satellite.py, training/map_check.py, .github/workflows/map-check.yml]
 
 permissions:
   contents: write

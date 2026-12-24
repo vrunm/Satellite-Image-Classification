@@ -2,7 +2,7 @@ import datetime as dt
 
 import numpy as np
 
-import wildfire as wf
+from satapp.wildfire import us as wf
 
 
 def test_features_use_the_last_days_and_the_target_month():

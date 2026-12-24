@@ -4,7 +4,7 @@ import io
 import numpy as np
 from PIL import Image
 
-import globe_page
+from satapp import globe as globe_page
 
 
 def test_image_layer_is_north_row_first_and_stays_on_the_globe():

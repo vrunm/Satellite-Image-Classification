@@ -2,7 +2,7 @@ import datetime as dt
 
 import numpy as np
 
-import global_fire as gf
+from satapp.wildfire import worldwide as gf
 
 
 def test_grid_is_south_first_and_maps_to_the_nearest_weather_cell():

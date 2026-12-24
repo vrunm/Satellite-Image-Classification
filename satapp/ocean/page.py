@@ -1,6 +1,4 @@
 """The "Ocean currents" page."""
-import pathlib
-
 import folium
 import numpy as np
 import pandas as pd
@@ -8,10 +6,11 @@ import requests
 import streamlit as st
 from streamlit_folium import st_folium
 
-import currents
-from regions import BOXES
+from satapp.ocean import currents
+from satapp.paths import ROOT
+from satapp.regions import BOXES
 
-GOFLOW_FILE = pathlib.Path(__file__).parent / "ocean_data" / "goflow_gulfstream.npz"
+GOFLOW_FILE = ROOT / "ocean_data" / "goflow_gulfstream.npz"
 SPEED_STOPS = ["#0d2c6b", "#1f78b4", "#35b779", "#fde725", "#e6550d"]
 ANOMALY_STOPS = ["#08306b", "#4292c6", "#f7f7f7", "#ef6548", "#7f0000"]
 MAX_SPEED = 1.5  # m/s, top of the colour scale

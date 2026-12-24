@@ -23,7 +23,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import wildfire as wf  # noqa: E402
+from satapp.wildfire import us as wf  # noqa: E402
 
 FIRMS = ("https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/"
          "{y}/viirs-snpp_{y}_United_States.csv")

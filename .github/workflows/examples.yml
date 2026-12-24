@@ -23,7 +23,7 @@ jobs:
         run: |
           python -m venv /tmp/appenv
           /tmp/appenv/bin/pip install -r requirements.txt
-          /tmp/appenv/bin/python test_app.py
+          /tmp/appenv/bin/python -m tests.app_check
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"

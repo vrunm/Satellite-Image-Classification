@@ -11,7 +11,7 @@ import numcodecs
 import numpy as np
 import requests
 
-from regions import FIRE_BOXES as BOXES
+from satapp.regions import FIRE_BOXES as BOXES
 
 BUCKET = "https://nasa-power.s3.us-west-2.amazonaws.com/"
 VARIABLES = ["T2M_MAX", "RH2M", "WS10M", "PRECTOTCORR", "GWETTOP"]

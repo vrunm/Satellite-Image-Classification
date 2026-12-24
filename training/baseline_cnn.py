@@ -1,4 +1,4 @@
-"""Baseline CNN, from 1-satellite-image-classification.ipynb."""
+"""Baseline CNN on the four class dataset."""
 from tensorflow.keras.layers import AveragePooling2D, BatchNormalization, Conv2D, Dense, Dropout, Flatten, Input
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.preprocessing.image import ImageDataGenerator

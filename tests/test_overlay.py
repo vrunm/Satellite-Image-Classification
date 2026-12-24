@@ -1,6 +1,6 @@
 import numpy as np
 
-from ocean_page import colourise
+from satapp.ocean.page import colourise
 
 
 def test_colours_survive_as_given():
