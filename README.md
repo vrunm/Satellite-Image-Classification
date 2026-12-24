@@ -11,7 +11,7 @@ Use these steps to show the app to someone who works with GIS. Pick each page un
 1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and switch **Clouds (infrared, latest)** on and off. It works like a small Google Earth for environmental layers.
 2. Turn on **Add the fire risk forecast (takes a minute or two)**. You can then view fire risk and fire detections together. It isn't a test of the forecast, because they cover different dates (step 5 does that comparison).
 3. Open **Map**, search for "Black Forest", and click a wooded area. The app downloads a Sentinel-2 image of the 640 m square around your click and names its land cover.
-4. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. When NOAA's server is up, **Regional maps** also shows currents worked out from sea surface height.
+4. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. **Regional maps** also shows currents worked out from sea surface height.
 5. Open **Wildfire risk**, choose **Past weeks**, and switch on **Show where satellites then detected fire (blue)** to compare a prediction with what happened.
 
 A short way to explain it is "public Earth observation data in a browser, with machine learning models for land cover and fire risk, and each model's test results shown in the app".
@@ -38,13 +38,13 @@ Live Earth is a 3D globe built with [CesiumJS](https://cesium.com/platform/cesiu
 | **Active fires** | NOAA-20 VIIRS 375 m heat detections for the chosen day and the next | Yes |
 | **Fire risk forecast** | The [wildfire models](#wildfire-risk). The switch appears after you turn on the forecast above the globe | Yes |
 | **Live current arrows** | Open-Meteo model currents | Yes |
-| **Current speed map** | NOAA currents from satellite altimetry, or a saved copy | Yes |
+| **Current speed map** | NOAA AOML currents from satellite altimetry, or a saved copy | Yes |
 
 **The layers don't all show the same time.** The date picker goes back up to 60 days (the default is yesterday, UTC) and changes only the satellite picture and the fires. The other layers behave as follows:
 
 - Clouds are the latest images available.
 - Arrows are the model's current values.
-- The speed map is a few weeks old.
+- The speed map is about a day old.
 - Fire risk covers the 7 days after the newest weather data.
 
 Keep these points in mind when you read the globe:
@@ -87,14 +87,14 @@ The weakest classes are pasture (69% recall) and permanent crop (65% precision).
 | :--- | :--- | :--- |
 | **GOFLOW: Gulf Stream** | Hourly surface currents that a neural network inferred from GOES-East thermal images, with a time slider. **Archived output from 13 April 2023**, not live | [Lenain et al. (2026), Nature Geoscience](https://doi.org/10.1038/s41561-026-01943-0), [data](https://doi.org/10.5281/zenodo.15815704), CC BY 4.0 |
 | **Live currents** | Speed and direction around a clicked point, on a 5 × 5 grid spaced 0.3° apart. A numerical model, not GOFLOW | [Open-Meteo](https://open-meteo.com/) with MeteoFrance SMOC (E.U. Copernicus Marine Service Information). The free tier is [for non-commercial use](https://open-meteo.com/en/terms) |
-| **Regional maps** | Currents for the world (75°S to 75°N), India, Europe, Africa or South America from satellite altimetry, a few weeks behind | NOAA CoastWatch geostrophic currents (experimental) |
-| **El Niño / La Niña** | Sea surface temperature anomaly map (the difference from normal), NOAA's relative Oceanic Niño Index and a ten year chart | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
+| **Regional maps** | Currents for the world, India, Europe, Africa or South America from satellite altimetry, updated daily, between 65°S and 65°N | [NOAA AOML](https://cwcgom.aoml.noaa.gov/erddap/info/miamicurrents/index.html) near real time geostrophic currents |
+| **El Niño / La Niña** | Sea surface temperature anomaly map (the difference from normal), NOAA's relative Oceanic Niño Index and a ten year chart | NOAA Coral Reef Watch from [PacIOOS](https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html), and NOAA Climate Prediction Center |
 
 The regional maps are geostrophic currents, which are calculated from the slope of the sea surface. They leave out wind and tidal flow, are poor near coasts, and are blank within 5° of the equator.
 
 The app doesn't run GOFLOW itself. It shows the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
-A [daily GitHub job](.github/workflows/save-ocean.yml) is set up to store a copy of the NOAA maps on the `ocean-cache` branch. If NOAA CoastWatch is down, the regional maps and the sea temperature map show that copy and say so. If no copy has been saved, those maps are unavailable until NOAA is back, and the globe has no speed map. GitHub can switch off scheduled jobs after 60 days without repository activity, and you can turn the job on again from the Actions tab.
+A [daily GitHub job](.github/workflows/save-ocean.yml) is set up to store a copy of these maps on the `ocean-cache` branch. If a data server is down, the regional maps and the sea temperature map show that copy and say so. If no copy has been saved, those maps are unavailable until the server is back, and the globe has no speed map. GitHub can switch off scheduled jobs after 60 days without repository activity, and you can turn the job on again from the Actions tab.
 
 None of the current data is for navigation.
 
@@ -153,8 +153,8 @@ Place searches and map clicks use latitude and longitude. The flat maps and the 
 | Fire risk, United States | This project | Grid | 0.25° | 7 days after the newest weather data, or past test weeks | Contiguous US |
 | Fire risk, elsewhere | This project | Grid | 0.25° cells | 7 days after the newest weather data, or past test weeks | Published regions above |
 | Live currents | Open-Meteo | Points (vectors) | Model of about 8 km | Current model time | Sea |
-| Altimetry currents | NOAA CoastWatch | Grid | 0.25° regions, 0.5° world | Weeks behind | 75°S to 75°N, not near the equator |
-| Sea temperature anomaly | NOAA OISST v2.1 | Grid | 1° | Latest available | 60°S to 60°N |
+| Altimetry currents | NOAA AOML | Grid | 0.2° regions, 0.8° world | About a day behind | 65°S to 65°N, not near the equator |
+| Sea temperature anomaly | NOAA Coral Reef Watch via PacIOOS | Grid | 1° | Latest available | 60°S to 60°N |
 | Place outlines | Natural Earth, OpenStreetMap | Vector | Varies | Static or search time | Global |
 
 Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors.
@@ -196,7 +196,7 @@ training/
   train_fire.py         Trains, tests and exports the US wildfire model
   train_fire_global.py  Trains the other regional models and decides which to publish
   make_currents.py      Builds the GOFLOW file from the Zenodo download
-  save_ocean.py         Saves copies of the NOAA maps
+  save_ocean.py         Saves copies of the ocean maps
   baseline_cnn.py       Early experiment: custom CNN
   mobilenet_v2.py       Early experiment: MobileNetV2
   data.py               Dataset download for the two experiments

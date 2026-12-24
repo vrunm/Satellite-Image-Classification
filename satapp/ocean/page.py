@@ -15,7 +15,7 @@ SPEED_STOPS = ["#0d2c6b", "#1f78b4", "#35b779", "#fde725", "#e6550d"]
 ANOMALY_STOPS = ["#08306b", "#4292c6", "#f7f7f7", "#ef6548", "#7f0000"]
 MAX_SPEED = 1.5  # m/s, top of the colour scale
 MAX_ANOMALY = 4.0  # degrees C, either side of zero
-SAVED_NOTE = "NOAA's server could not be reached, so this is a saved copy."
+SAVED_NOTE = "The data server could not be reached, so this is a saved copy."
 
 
 def colourise(values, low, high, stops):
@@ -152,8 +152,7 @@ def regional_view():
     except requests.RequestException:
         st.error("NOAA's current service could not be reached. Try again shortly.")
         return
-    st.info(f"Satellite altimetry for {day}. It updates with a delay of a few weeks, "
-            "and this is not GOFLOW.")
+    st.info(f"Satellite altimetry for {day}. It updates daily, and this is not GOFLOW.")
     if saved:
         st.warning(SAVED_NOTE)
     south, north, west, east = BOXES.get(region, currents.WORLD)
@@ -162,7 +161,7 @@ def regional_view():
               [float(lats[-1]) + half, float(lons[-1]) + half]]
     layer = folium.FeatureGroup()
     overlay(np.hypot(u, v), bounds, 0, MAX_SPEED, SPEED_STOPS).add_to(layer)
-    every = 10 if region == "World" else 8  # 5 degrees for the world, else 2
+    every = 6 if region == "World" else 10  # about 5 degrees for the world, else 2
     for i in range(every // 2, len(lats), every):
         for j in range(every // 2, len(lons), every):
             if np.hypot(u[i, j], v[i, j]) > 0.15:  # False for NaN
@@ -174,7 +173,9 @@ def regional_view():
     st.caption(
         "Gaps are land, missing data, and the band within 5° of the equator, where this "
         "method does not work. It leaves out wind-driven and tidal flow and is poor near "
-        "coasts. NOAA CoastWatch geostrophic currents (experimental). Not for navigation.")
+        "coasts, and it stops at 65° north and south. Near real time geostrophic currents from "
+        "[NOAA AOML](https://cwcgom.aoml.noaa.gov/erddap/info/miamicurrents/index.html). "
+        "Not for navigation.")
 
 
 @st.cache_data(ttl=3600, show_spinner="Fetching sea temperatures...")
@@ -204,7 +205,7 @@ def enso_view():
     try:
         grid, bounds, day, saved = fetch_anomaly()
     except requests.RequestException:
-        st.error("NOAA's sea temperature service could not be reached.")
+        st.error("The sea temperature service could not be reached.")
     else:
         if saved:
             st.warning(SAVED_NOTE)
@@ -213,7 +214,9 @@ def enso_view():
         folium.Rectangle([(-5, 190), (5, 240)], color="#000000", fill=False).add_to(layer)
         show_map(layer, (0, 200), 2, "enso_map")
         legend(-MAX_ANOMALY, MAX_ANOMALY, ANOMALY_STOPS, "°C from normal")
-        st.caption(f"NOAA OISST v2.1 sea surface temperature anomaly for {day}, at 1° spacing.")
+        st.caption(f"NOAA Coral Reef Watch sea surface temperature anomaly for {day}, at 1° "
+                   "spacing, from [PacIOOS](https://pae-paha.pacioos.hawaii.edu/erddap/info/"
+                   "dhw_5km/index.html).")
     if index is not None:
         recent = index.tail(120)
         st.subheader("Last ten years")

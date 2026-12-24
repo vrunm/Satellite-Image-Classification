@@ -1,4 +1,4 @@
-"""Save the NOAA maps the app shows, for it to use when NOAA is down.
+"""Save the ocean maps the app shows, for it to use when a data server is down.
 
 A dataset that cannot be fetched keeps the file already in --out.
 """

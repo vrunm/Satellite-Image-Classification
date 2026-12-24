@@ -2,13 +2,13 @@
 
 - Live currents: Open-Meteo Marine API (MeteoFrance SMOC, a numerical model).
   Free for non-commercial use: https://open-meteo.com/en/terms
-- Sea surface temperature anomaly: NOAA OISST v2.1, from CoastWatch ERDDAP.
-- Regional current maps: NOAA CoastWatch geostrophic currents from satellite
-  altimetry.
+- Sea surface temperature anomaly: NOAA Coral Reef Watch, from the PacIOOS
+  ERDDAP server at the University of Hawaii.
+- Regional current maps: near real time geostrophic currents from NOAA AOML.
 - El Nino index: NOAA Climate Prediction Center's relative Oceanic Nino Index.
 
-CoastWatch has outages, so a daily GitHub job (training/save_ocean.py) keeps a
-copy of its two products on the ocean-cache branch for the app to fall back on.
+Data servers have outages, so a daily GitHub job (training/save_ocean.py) keeps a
+copy of these two products on the ocean-cache branch for the app to fall back on.
 """
 import io
 
@@ -19,13 +19,14 @@ import requests
 from satapp.regions import BOXES
 
 MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
-SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csvp"
-           "?anom[(last)][(0.0)][(-60):4:(60)][(0):4:(359.875)]")
-ALTIMETRY_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.csvp"
+# Every 20th cell of the 0.05 degree grid, which is 1 degree.
+SST_URL = ("https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.csvp"
+           "?CRW_SSTANOMALY[(last)][(60):20:(-60)][(-180):20:(180)]")
+CURRENTS_URL = "https://cwcgom.aoml.noaa.gov/erddap/griddap/miamicurrents.csvp"
 SAVED_URL = "https://raw.githubusercontent.com/vrunm/Satellite-Image-Classification/ocean-cache/"
 TIMEOUT = (10, 120)  # give up quickly on connecting, so the saved copy shows soon
-# south, north, west, east. The altimetry cell centres stop 0.125 short of 180.
-WORLD = (-75, 75, -179.875, 179.875)
+# south, north, west, east: the limits of the current data, which has 0.2 degree cells.
+WORLD = (-64.7, 64.7, -179.9, 179.9)
 EQUATOR_BAND = 5  # degrees; geostrophic currents are unreliable this close to the equator
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 
@@ -64,10 +65,15 @@ def sst_anomaly():
     """
     response = requests.get(SST_URL, timeout=TIMEOUT)
     response.raise_for_status()
-    table = pd.read_csv(io.StringIO(response.text))
+    return parse_sst(response.text)
+
+
+def parse_sst(text):
+    table = pd.read_csv(io.StringIO(text))
     table.columns = [name.split(" ")[0] for name in table.columns]
-    grid = table.pivot(index="latitude", columns="longitude", values="anom")
-    lats, lons = grid.index.to_numpy(), grid.columns.to_numpy()
+    table["longitude"] %= 360  # the source runs -180 to 180
+    grid = table.pivot(index="latitude", columns="longitude", values="CRW_SSTANOMALY")
+    lats = grid.index.to_numpy()
     bounds = [[lats[0] - 0.5, 0], [lats[-1] + 0.5, 360]]
     return grid.to_numpy(), bounds, table["time"].iloc[0][:10]
 
@@ -78,9 +84,12 @@ def regional(region):
     NaN on land, where altimetry has no value, and near the equator.
     """
     south, north, west, east = BOXES.get(region, WORLD)
-    step = 1 if region in BOXES else 2  # half the detail for the whole world
+    # The server rejects a request that goes past its limits, as Europe would.
+    south, north = max(south, WORLD[0]), min(north, WORLD[1])
+    step = 1 if region in BOXES else 4  # 0.8 degree cells for the whole world
     window = f"[(last)][({south}):{step}:({north})][({west}):{step}:({east})]"
-    response = requests.get(f"{ALTIMETRY_URL}?ugos{window},vgos{window}", timeout=TIMEOUT)
+    response = requests.get(f"{CURRENTS_URL}?u_current{window},v_current{window}",
+                            timeout=TIMEOUT)
     response.raise_for_status()
     return parse_regional(response.text)
 
@@ -89,7 +98,7 @@ def parse_regional(text):
     table = pd.read_csv(io.StringIO(text))
     table.columns = [name.split(" ")[0] for name in table.columns]
     u, v = (table.pivot(index="latitude", columns="longitude", values=name)
-            for name in ("ugos", "vgos"))
+            for name in ("u_current", "v_current"))
     lats, lons = u.index.to_numpy(), u.columns.to_numpy()
     equator = (np.abs(lats) < EQUATOR_BAND)[:, None]
     u, v = (np.where(equator, np.nan, grid.to_numpy()) for grid in (u, v))
@@ -108,7 +117,7 @@ def saved_copy(name):
 
 
 def or_saved(fetch, name, keys):
-    """(*fetch(), False), or the saved values and True if NOAA fails."""
+    """(*fetch(), False), or the saved values and True if the server fails."""
     try:
         return (*fetch(), False)
     except requests.RequestException as error:

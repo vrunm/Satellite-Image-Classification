@@ -64,7 +64,7 @@ def current_map():
     try:
         u, v, lats, lons, day, saved = fetch_regional("World")
     except requests.RequestException:
-        return None, ("The ocean current speed map is empty: NOAA's server cannot be reached "
+        return None, ("The ocean current speed map is empty: NOAA's current server cannot be reached "
                       "and no saved copy exists yet.")
     half = float(lats[1] - lats[0]) / 2
     bounds = [[float(lats[0]) - half, float(lons[0]) - half],
@@ -274,4 +274,4 @@ def globe_page():
         "burns and industry. Not for safety decisions or navigation. Sources: "
         "[NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) "
         "and FIRMS, [Open-Meteo](https://open-meteo.com/) (model currents, non-commercial use), "
-        "NOAA CoastWatch.")
+        "NOAA AOML.")

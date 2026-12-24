@@ -38,5 +38,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           export GIT_INDEX_FILE="$RUNNER_TEMP/index"
           git --work-tree="$RUNNER_TEMP/ocean" add -A -f
-          commit=$(git commit-tree "$(git write-tree)" -m "Saved NOAA maps")
+          commit=$(git commit-tree "$(git write-tree)" -m "Saved ocean maps")
           git push --force origin "$commit:refs/heads/ocean-cache"
