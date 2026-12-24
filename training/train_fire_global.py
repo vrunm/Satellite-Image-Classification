@@ -28,8 +28,8 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import global_fire as gf  # noqa: E402
-from regions import FIRE_BOXES as BOXES  # noqa: E402
+from satapp.wildfire import worldwide as gf  # noqa: E402
+from satapp.regions import FIRE_BOXES as BOXES  # noqa: E402
 
 ZIP = ("https://firms.modaps.eosdis.nasa.gov/data/country/zips/"
        "viirs-snpp_{y}_all_countries.zip")

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import requests
 
-import currents
+from satapp.ocean import currents
 
 
 def test_regional_grid_is_south_first_and_blank_at_the_equator():

@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r training/requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pytest test_landcover.py -q
+      - run: python -m pytest tests/test_landcover.py -q
       - run: python training/train.py --out artifacts
       - run: python training/map_check.py --out artifacts
       - uses: actions/upload-artifact@v4

@@ -13,11 +13,11 @@ import requests
 import streamlit as st
 from PIL import Image
 
-import currents
-import global_fire as gf
-import wildfire as wf
-import wildfire_page as fire
-from ocean_page import MAX_SPEED, SPEED_STOPS, colourise, fetch_regional, legend
+from satapp.ocean import currents
+from satapp.ocean.page import MAX_SPEED, SPEED_STOPS, colourise, fetch_regional, legend
+from satapp.wildfire import page as fire
+from satapp.wildfire import us as wf
+from satapp.wildfire import worldwide as gf
 
 CESIUM = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/"
 HEIGHT = 640

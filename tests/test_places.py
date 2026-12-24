@@ -1,4 +1,4 @@
-from places import bounds, group
+from satapp.landcover.places import bounds, group
 
 
 def feature(name, kind, coordinates=(1, 2)):

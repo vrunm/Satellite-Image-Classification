@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from regions import BOXES
+from satapp.regions import BOXES
 
 MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 SST_URL = ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csvp"

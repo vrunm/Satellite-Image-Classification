@@ -2,73 +2,129 @@
 
 Live app: [Satellite Image Classifier](https://satellite-image-classification-lnuzthlmfe2sfygo3c8fd8.streamlit.app/)
 
-- Built an Image Classification model to predict the type of geographical area that is being represented in a satellite image.
-- Compared 4 different CNN architectures ie. a custom CNN, InceptionV2,   MobileNetV2 , EfficientNetB3 based on model performance on this dataset.
+This is a web app for looking at the Earth with public satellite and environmental data. You can turn layers on and off over a 3D globe, classify the land cover at any point you click, view ocean currents, and see modelled wildfire risk. The app started as a satellite image classification project, and the early experiments are at the [end of this page](#early-experiments).
 
-## Data for the notebooks
-The notebooks use a dataset with 4 classes of satellite images, taken from google maps. The app uses a different dataset, described below.
-The objective is to predict the images into 4 classes: cloudy , desert , green_area , water.
+## Short walkthrough
 
-The dataset can be downloaded from [here](https://www.kaggle.com/datasets/mahmoudreda55/satellite-image-classification)
+Use these steps to show the app to someone who works with GIS. Pick each page under **Area** in the sidebar. The fire risk forecast takes a minute or two to load, so turn it on before you present.
 
-## Streamlit app
+1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and switch **Clouds (infrared, latest)** on and off. It works like a small Google Earth for environmental layers.
+2. Turn on **Add the fire risk forecast (takes a minute or two)**. You can then view fire risk and fire detections together. It isn't a test of the forecast, because they cover different dates (step 5 does that comparison).
+3. Open **Map**, search for "Black Forest", and click a wooded area. The app downloads a Sentinel-2 image of the 640 m square around your click and names its land cover.
+4. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. When NOAA's server is up, **Regional maps** also shows currents worked out from sea surface height.
+5. Open **Wildfire risk**, choose **Past weeks**, and switch on **Show where satellites then detected fire (blue)** to compare a prediction with what happened.
 
-- **Map:** search for any place, or browse major rivers, lakes, mountains, deserts, seas, islands, cities and more (from [Natural Earth](https://www.naturalearthdata.com)). The place is outlined on the map. Click the map, and the app classifies the 640 m square around that point from a recent summer Sentinel-2 image.
-- **Upload an image:** classify your own tile or one of the examples.
-- **Model results:** test metrics and the check on live imagery.
-- **Ocean currents:** four views, described below.
-- **Wildfire risk:** models' 7-day estimates for most of the world's land except Europe and Russia, described below.
+A short way to explain it is "public Earth observation data in a browser, with machine learning models for land cover and fire risk, and each model's test results shown in the app".
 
-### Ocean currents
+## Pages
+
+| Page | What you do | What you see | Kind of data |
+|---|---|---|---|
+| **Live Earth** | Spin the globe and switch layers | Imagery, clouds, fires, fire risk and currents | Observed, modelled and forecast |
+| **Map** | Find a place and click | One land cover label for that square | Model result on observed imagery |
+| **Upload an image** | Upload a tile or pick an example | One land cover label | Model result |
+| **Model results** | Read | Test scores, confusion matrix and a check on live imagery | Model evaluation |
+| **Ocean currents** | Pick a view | Current speed and direction, or sea temperature | Modelled and derived from observations |
+| **Wildfire risk** | Pick a region and week | Chance of a detected fire in 7 days | Forecast |
+
+## Live Earth
+
+Live Earth is a 3D globe built with [CesiumJS](https://cesium.com/platform/cesiumjs/). A NASA Blue Marble image is the base layer, and the box at the top left switches the other layers.
+
+| Switch | What it shows | On at start |
+|---|---|:---:|
+| **Daily satellite picture** | NOAA-20 VIIRS true colour from [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) | Yes |
+| **Clouds (infrared, latest)** | Infrared images from GOES-East, GOES-West and Himawari | No |
+| **Active fires** | NOAA-20 VIIRS 375 m heat detections for the chosen day and the next | Yes |
+| **Fire risk forecast** | The [wildfire models](#wildfire-risk). The switch appears after you turn on the forecast above the globe | Yes |
+| **Live current arrows** | Open-Meteo model currents | Yes |
+| **Current speed map** | NOAA currents from satellite altimetry, or a saved copy | Yes |
+
+**The layers don't all show the same time.** The date picker goes back up to 60 days (the default is yesterday, UTC) and changes only the satellite picture and the fires. The other layers behave as follows:
+
+- Clouds are the latest images available.
+- Arrows are the model's current values.
+- The speed map is a few weeks old.
+- Fire risk covers the 7 days after the newest weather data.
+
+Keep these points in mind when you read the globe:
+
+- It is not instant. Pictures and fire detections are hours old.
+- Today's picture has gaps until the satellite has passed. The frequent cloud images cover the Americas and the Asia Pacific region, and they don't cover Europe, Africa or much of India.
+- Fire dots are heat detections, so they include farm burns and industry. The dots have a fixed size, so they merge when you zoom out and don't show burned area.
+- Arrows are on a sparse grid, every 12° of latitude and 15° of longitude from 60°S to 60°N. Their length is exaggerated, and arrows slower than 0.3 m/s are light blue.
+- The arrows and the speed map can disagree. The arrows come from a numerical model that includes tides, and the speed map is calculated from sea surface height.
+- Unlike Google Earth, the globe has no terrain, buildings, place search or click for details.
+
+## Land cover
+
+On the **Map** page you can search for a place, or browse rivers, lakes, mountains, deserts, seas, islands, cities and more from [Natural Earth](https://www.naturalearthdata.com). The place is outlined on the map. When you click, the app does the following:
+
+1. It searches Sentinel-2 L2A for scenes under 20% cloud from the latest May to September season. The season is winter in the Southern Hemisphere.
+2. It cuts a 64 × 64 pixel chip (640 m on each side at 10 m) in the scene's UTM grid, and skips chips with cloud, shadow, snow or missing data.
+3. The model gives the whole chip one of 10 labels: annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, or sea or lake.
+
+The app doesn't produce a per pixel land cover map. **Upload an image** accepts JPG and PNG files and resizes them to 64 × 64 pixels. It doesn't read GeoTIFF or any georeferencing.
+
+### Model and test results
+
+The model is MobileNetV2, pretrained on ImageNet and then trained further on [EuroSAT](https://github.com/phelber/EuroSAT) RGB images from Sentinel-2.
+
+| Measure | Result |
+| :--- | :---: |
+| Accuracy on 5,400 EuroSAT test tiles (TorchGeo spatial split) | **94.4%** |
+| Hand-picked places on the live map | **15 of 20** |
+
+The weakest classes are pasture (69% recall) and permanent crop (65% precision). Full results are in `model/landcover_metrics.json` and `model/map_check.json`.
+
+- The 20 places are a quick check and don't estimate accuracy. The first run scored 12, and choosing clear summer scenes raised it to 15, so the same places guided the change.
+- Wrong answers can have very high scores. For example, textured water on Lake Geneva has been labelled herbaceous vegetation at 99.7%.
+- The training imagery is European. Deserts, snow, clouds and other unfamiliar landscapes still get one of the 10 labels.
+
+## Ocean currents
+
 | View | What it shows | Source |
 | :--- | :--- | :--- |
-| GOFLOW: Gulf Stream | Hourly surface currents inferred by a neural network from GOES-East thermal images. **Archived output from 13 April 2023**, not live. | [Lenain et al. (2026), Nature Geoscience](https://doi.org/10.1038/s41561-026-01943-0); [data](https://doi.org/10.5281/zenodo.15815704), CC BY 4.0 |
-| Live currents | Current speed and direction around a clicked point, from a numerical model (not GOFLOW). | [Open-Meteo](https://open-meteo.com/) with MeteoFrance SMOC (E.U. Copernicus Marine Service Information). Free tier is [non-commercial only](https://open-meteo.com/en/terms). |
-| Regional maps | Currents for the world (75°S to 75°N), India, Europe, Africa or South America from satellite altimetry, a few weeks behind. Blank within 5° of the equator. GOFLOW has no published output for these regions. | NOAA CoastWatch geostrophic currents (experimental) |
-| El Niño / La Niña | Sea surface temperature anomaly map and NOAA's relative Oceanic Niño Index. | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
+| **GOFLOW: Gulf Stream** | Hourly surface currents that a neural network inferred from GOES-East thermal images, with a time slider. **Archived output from 13 April 2023**, not live | [Lenain et al. (2026), Nature Geoscience](https://doi.org/10.1038/s41561-026-01943-0), [data](https://doi.org/10.5281/zenodo.15815704), CC BY 4.0 |
+| **Live currents** | Speed and direction around a clicked point, on a 5 × 5 grid spaced 0.3° apart. A numerical model, not GOFLOW | [Open-Meteo](https://open-meteo.com/) with MeteoFrance SMOC (E.U. Copernicus Marine Service Information). The free tier is [for non-commercial use](https://open-meteo.com/en/terms) |
+| **Regional maps** | Currents for the world (75°S to 75°N), India, Europe, Africa or South America from satellite altimetry, a few weeks behind | NOAA CoastWatch geostrophic currents (experimental) |
+| **El Niño / La Niña** | Sea surface temperature anomaly map (the difference from normal), NOAA's relative Oceanic Niño Index and a ten year chart | NOAA OISST v2.1 (CoastWatch ERDDAP) and Climate Prediction Center |
 
-If NOAA CoastWatch is down, the regional maps and the sea temperature map show a saved copy and say so. A [daily GitHub job](.github/workflows/save-ocean.yml) stores it on the `ocean-cache` branch. GitHub can switch off scheduled jobs after 60 days without repository activity; re-enable it from the Actions tab.
+The regional maps are geostrophic currents, which are calculated from the slope of the sea surface. They leave out wind and tidal flow, are poor near coasts, and are blank within 5° of the equator.
 
-The app does not run GOFLOW itself. It displays the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
+The app doesn't run GOFLOW itself. It shows the authors' published predictions, averaged to a grid of about 4 km, with cloud and land left blank. Their [code](https://github.com/ksr-ocean/goflow) notes that the model transfers poorly to regions far from where it was trained.
 
-### Live Earth
-A 3D globe ([CesiumJS](https://cesium.com/platform/cesiumjs/)) that puts these in one view, each with its own switch:
+A [daily GitHub job](.github/workflows/save-ocean.yml) is set up to store a copy of the NOAA maps on the `ocean-cache` branch. If NOAA CoastWatch is down, the regional maps and the sea temperature map show that copy and say so. If no copy has been saved, those maps are unavailable until NOAA is back, and the globe has no speed map. GitHub can switch off scheduled jobs after 60 days without repository activity, and you can turn the job on again from the Actions tab.
 
-| Layer | What it is |
-|---|---|
-| Daily satellite picture | NOAA-20 true colour from [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), yesterday by default |
-| Clouds | Latest infrared from GOES-East, GOES-West and Himawari (nothing frequent over Europe, Africa or much of India) |
-| Active fires | NOAA-20 VIIRS heat detections for the chosen day and the next |
-| Fire risk forecast | The published models below, computed when switched on |
-| Current arrows | Open-Meteo model currents on a sparse worldwide grid |
-| Current speed map | NOAA altimetry, or its saved copy |
+None of the current data is for navigation.
 
-It is not instant: pictures and detections are hours old. The globe is smooth, with no 3D terrain or buildings.
+## Wildfire risk
 
-### Wildfire risk
-There is one model per region. The text and table below describe the US model; the others follow.
+The models estimate, for each grid cell about 25 km across, the chance that satellites detect a vegetation fire in the next 7 days. Choose a region, then **Past weeks** (stored test predictions, with the option to show detected fires) or **Latest forecast**.
 
-Gradient-boosted trees estimate, for each cell about 25 km across, the chance that satellites detect a vegetation fire in the next 7 days.
+**Don't use these maps for safety or evacuation decisions.** The models predict detected fire, including planned and farm burns. They don't predict ignition cause, size or spread.
 
-- **Labels:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) VIIRS detections.
-- **Inputs:** 30 days of [gridMET](https://www.climatologylab.org/gridmet.html) weather and fuel moisture, the season, the location and how often the cell usually has fire in that month.
-- **Split by year:** trained on 2012 to 2021, validated on 2022, tested on 2023 to 2025.
-- **Views:** past test weeks with the detected fires, and a forecast from the latest weather.
+All models are gradient boosted decision trees trained on [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) VIIRS detections from the Suomi NPP satellite. Their inputs are 30 days of weather, the season, the location, and how often the cell usually has fire in that month. The project was inspired by the [NCDP overview](https://ncdp.columbia.edu/ncdp-perspectives/ai-for-wildfires-and-heatwaves/) of AI for wildfires, and it is not one of the models named there.
 
-| Tested on 2023 to 2025 | Average precision | ROC AUC | Brier score (lower is better) |
+When you compare maps, check the colour legend. Cells under 2% are not coloured. The United States page and the globe use a scale that tops out at 60%, but each other regional page has its own maximum, so the same colour can mean a different chance on different pages.
+
+Read the scores below against the "usual rate", which is a simple guess from how often the cell had fire in that month in past years. Average precision measures how well fire cells are ranked above other cells, and higher is better. The Brier score measures the error of the probabilities, and lower is better.
+
+### Contiguous United States
+
+The weather and fuel moisture come from [gridMET](https://www.climatologylab.org/gridmet.html). The model was trained on 2012 to 2021, validated on 2022 and tested on 2023 to 2025.
+
+| Tested on 2023 to 2025 | Average precision | ROC AUC | Brier score |
 | :--- | :---: | :---: | :---: |
 | This model | 0.400 | 0.850 | 0.0695 |
 | Usual rate for the cell and month | 0.386 | 0.837 | 0.0704 |
-| Fire-weather index (ERC) alone | 0.080 | 0.459 | |
+| Fire weather index (ERC) alone | 0.080 | 0.459 | |
 
-**The model is only slightly better than the usual rate.** Most of what it shows is where and when fires normally happen; recent weather adds a little. Full results are in `model/wildfire_metrics.json`.
+**The model is only slightly better than the usual rate.** The maps mostly show where and when fires normally happen, and recent weather adds a little. Full results are in `model/wildfire_metrics.json`.
 
-**Limits:** not for safety or evacuation decisions. It predicts detected fire, including planned and farm burns, not ignition cause, size or spread. It is inspired by the [NCDP overview](https://ncdp.columbia.edu/ncdp-perspectives/ai-for-wildfires-and-heatwaves/) of AI for wildfires, and is not one of the models named there.
+### Other regions
 
-To retrain it, run the **Train wildfire model** workflow from the Actions tab.
-
-#### Outside the contiguous US
-The same idea with [NASA POWER](https://power.larc.nasa.gov/) weather and soil wetness on a 0.5° × 0.625° grid. Trained on MERRA-2 weather 2012 to 2022, stopped early on 2023, and tested on 2024 and 2025 with GEOS-IT weather, which is what the app uses. A region is published only if it beats the usual rate on both average precision and Brier score in each test year.
+The other models use [NASA POWER](https://power.larc.nasa.gov/) weather and soil wetness. The weather grid is 0.5° × 0.625°, which is coarser than the 0.25° prediction cells. They were trained on MERRA-2 weather from 2012 to 2022, stopped early on 2023, and tested on 2024 and 2025 with GEOS-IT weather, which is what the app uses. A region is published only if it beats the usual rate on both average precision and Brier score in each test year.
 
 | Region | Average precision: model / usual rate | Brier score: model / usual rate | Published |
 | :--- | :---: | :---: | :---: |
@@ -79,94 +135,103 @@ The same idea with [NASA POWER](https://power.larc.nasa.gov/) weather and soil w
 | Mexico and Central America | 0.759 / 0.747 | 0.0957 / 0.0979 | Yes |
 | Australia and Oceania | 0.455 / 0.434 | 0.0520 / 0.0531 | Yes |
 | Rest of Asia | 0.608 / 0.587 | 0.0481 / 0.0496 | Yes |
-| Russia | 0.269 / 0.278 | 0.0151 / 0.0143 | **No**: worse than the usual rate in 2025 |
-| Europe | 0.318 / 0.328 | 0.0416 / 0.0402 | **No**: worse than the usual rate in 2025 |
+| Russia | 0.269 / 0.278 | 0.0151 / 0.0143 | **No**, worse than the usual rate in 2025 |
+| Europe | 0.318 / 0.328 | 0.0416 / 0.0402 | **No**, worse than the usual rate in 2025 |
 
-Antarctica and Greenland have no model. The margins are small: these maps mostly show where and when fires usually happen. Many detections are farm or savanna burning, not wildfire. To retrain, run the **Train global fire models** workflow.
+Antarctica and Greenland have no model. The margins over the usual rate are small, and many detections are farm or savanna burning.
 
-### Model
-MobileNetV2, pretrained on ImageNet and fine-tuned on [EuroSAT](https://github.com/phelber/EuroSAT) RGB (Sentinel-2, 64×64 pixels, 10 classes): annual crop, forest, herbaceous vegetation, highway, industrial, pasture, permanent crop, residential, river, sea or lake.
+## Data reference for GIS users
 
-| Measure | Result |
-| :--- | :---: |
-| Accuracy on 5,400 EuroSAT test tiles (TorchGeo spatial split) | **94.4%** |
-| Hand-picked places on the live map path | **15 of 20** |
+Place searches and map clicks use latitude and longitude. The flat maps and the NASA tiles are in Web Mercator (EPSG:3857). The app draws its own current and fire grids from latitude and longitude bounds. It doesn't export layers as files.
 
-The weakest classes are pasture (69% recall) and permanent crop (65% precision). Full results are in `model/landcover_metrics.json` and `model/map_check.json`.
+| Data | Source | Form | Detail | Time | Coverage |
+|---|---|---|---|---|---|
+| Satellite picture, clouds | NASA GIBS | Raster tiles | Up to zoom level 9 (picture) and 6 (clouds) | Daily picture, latest clouds | Global picture, clouds from three geostationary satellites |
+| GOFLOW currents | Lenain et al. (2026) | Grid | About 4 km | Hourly, 13 April 2023 (archived) | Gulf Stream |
+| Active fires | NASA GIBS and FIRMS | Raster (WMS) | 375 m detections | Chosen day and next | Global |
+| Land cover imagery | Sentinel-2 L2A via [Earth Search](https://earth-search.aws.element84.com/v1) | Raster (STAC search) | 10 m | May to September | Where a clear scene exists |
+| Fire risk, United States | This project | Grid | 0.25° | 7 days after the newest weather data, or past test weeks | Contiguous US |
+| Fire risk, elsewhere | This project | Grid | 0.25° cells | 7 days after the newest weather data, or past test weeks | Published regions above |
+| Live currents | Open-Meteo | Points (vectors) | Model of about 8 km | Current model time | Sea |
+| Altimetry currents | NOAA CoastWatch | Grid | 0.25° regions, 0.5° world | Weeks behind | 75°S to 75°N, not near the equator |
+| Sea temperature anomaly | NOAA OISST v2.1 | Grid | 1° | Latest available | 60°S to 60°N |
+| Place outlines | Natural Earth, OpenStreetMap | Vector | Varies | Static or search time | Global |
 
-**Limits**
-- The 20 places are a sanity check, not an accuracy estimate. The first run scored 12; choosing clear summer scenes raised it to 15, so the same places guided that change.
-- Wrong answers can have very high scores. For example, textured water on Lake Geneva has been labelled herbaceous vegetation at 99.7%.
-- The training imagery is European. Deserts, snow, clouds and other landscapes get one of the 10 labels anyway.
-- It labels one square at a time. It does not map land cover per pixel.
+Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors.
 
-### Services used
-- Imagery: [Earth Search](https://earth-search.aws.element84.com/v1) by Element84. Contains modified Copernicus Sentinel data.
-- Search: OpenStreetMap Nominatim, under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only).
-- Map tiles: © OpenStreetMap contributors.
+## Run and deploy
 
-### Run locally
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-### Deploy
-The app runs on Streamlit Community Cloud at https://satellite-image-classification-lnuzthlmfe2sfygo3c8fd8.streamlit.app/ from `app.py` on `main`.
-
-To deploy your own copy, create an app at [share.streamlit.io](https://share.streamlit.io) with the repository, branch `main`, main file `app.py` and Python 3.12 (under Advanced settings). No secrets are needed.
+The app runs on Streamlit Community Cloud from `app.py` on `main`. To deploy your own copy, create an app at [share.streamlit.io](https://share.streamlit.io) with the repository, branch `main`, main file `app.py` and Python 3.12 (under Advanced settings). No secrets are needed.
 
 ## Code
 
-| Path | What it does |
-| :--- | :--- |
-| `app.py` | Streamlit app |
-| `landcover.py` | Classes and preprocessing, shared by training and the app |
-| `satellite.py` | Finds and reads Sentinel-2 imagery |
-| `geocode.py` | Place search |
-| `ocean_page.py`, `currents.py` | Ocean currents page and its data sources |
-| `ocean_data/goflow_gulfstream.npz` | GOFLOW output shown in the app |
-| `training/make_currents.py` | Builds that file from the Zenodo download |
-| `wildfire.py`, `wildfire_page.py` | Wildfire features and page |
-| `training/train_fire.py` | Trains, evaluates and exports the wildfire model |
-| `global_fire.py`, `regions.py` | Features and regions for the models outside the US |
-| `training/train_fire_global.py` | Trains and gates those models |
-| `training/train.py` | Trains, evaluates and exports the model |
-| `training/map_check.py` | Checks the model on live imagery |
-| `training/make_examples.py` | Picks the example images |
-| `test_landcover.py`, `test_app.py`, `e2e_test.py` | Preprocessing, app and browser tests |
-| `training/baseline_cnn.py` | Baseline CNN from notebook 1 |
-| `training/mobilenet_v2.py` | MobileNetV2 transfer learning from notebook 2 |
+```text
+app.py                  Streamlit entry point and menu
+satapp/
+  landcover/
+    page.py             Map, Upload an image and Model results pages
+    classes.py          Classes and preprocessing, shared with training
+    satellite.py        Finds and reads Sentinel-2 imagery
+    geocode.py          Place search
+    places.py           Natural Earth place list
+  ocean/
+    page.py             Ocean currents page
+    currents.py         Current and sea temperature data sources
+  wildfire/
+    page.py             Wildfire risk page
+    us.py               Weather and features for the US model
+    worldwide.py        Weather and features for the other regions
+  globe.py              Live Earth page
+  regions.py            Region boxes for ocean maps and fire models
+  paths.py              Repository root, used to find models and data
+training/
+  train.py              Trains, tests and exports the land cover model
+  map_check.py          Checks that model on live imagery
+  make_examples.py      Picks the example images
+  train_fire.py         Trains, tests and exports the US wildfire model
+  train_fire_global.py  Trains the other regional models and decides which to publish
+  make_currents.py      Builds the GOFLOW file from the Zenodo download
+  save_ocean.py         Saves copies of the NOAA maps
+  baseline_cnn.py       Early experiment: custom CNN
+  mobilenet_v2.py       Early experiment: MobileNetV2
+  data.py               Dataset download for the two experiments
+tests/                  Unit tests, app check and browser check
+model/                  Exported models and test results
+wildfire_data/          Stored test weeks shown in the app
+ocean_data/             GOFLOW output shown in the app
+examples/               Example tiles for upload
+```
 
-To retrain the app model, run the **Train land cover model** workflow from the Actions tab.
+To run the tests:
 
-To train the notebook models:
+```bash
+pip install pytest
+python -m pytest          # unit tests
+python -m tests.app_check # runs every page against live services
+```
+
+To retrain a model, run one of these workflows from the GitHub Actions tab: **Train land cover model**, **Train wildfire model** or **Train global fire models**.
+
+## Early experiments
+
+The project first compared four models on a separate dataset of satellite images from Google Maps with four classes (cloudy, desert, green area and water). You can [download the dataset from Kaggle](https://www.kaggle.com/datasets/mahmoudreda55/satellite-image-classification). The app doesn't use these models. The custom CNN and MobileNetV2 are kept as scripts. The InceptionV2 and EfficientNetB3 results are recorded here, but their code is not in the repository.
+
+| Model | Setup | Accuracy |
+| :--- | :--- | :---: |
+| Custom CNN | 2 convolution layers (3 × 3 kernels), 3 dense layers, dropout 0.1, Adam at 0.001, 5 epochs | 90% |
+| MobileNetV2 | ImageNet weights, only the two dense layers trained, Adam, 30 epochs | 99.9% (training accuracy, no validation split) |
+| InceptionV2 | ImageNet weights, only dense layers trained, Adam at 0.001, 5 epochs | 88.92% |
+| EfficientNetB3 | ImageNet weights, all layers trained, Adam at 0.001, 5 epochs | 86.72% |
+
+To train the two scripts:
+
 ```bash
 pip install -r training/requirements.txt
 python training/baseline_cnn.py --out baseline.keras
 python training/mobilenet_v2.py --out mobilenet.keras
 ```
-
-## Experiments
-These results come from the original notebook work on a separate four-class dataset. The MobileNetV2 notebook has no validation split, so its 99% is training accuracy.
-#### MobileNetV2:
-
-- The **MobileNetV2** model was initialized with pre-trained ImageNet weights and only the two dense layers were trained. The committed notebook uses an **Adam optimizer** for **30 epochs** and reaches about **99.9% training accuracy**.
-
-#### Custom CNN:
-
-- A baseline was created using a custom CNN model with 2 convolution layers and 3 dense layers. A **kernel of size 3 x 3** was used for all the convolution layers. A dropout layer was used with dropout rate 0.1 .Training the model with an **Adam optimizer with learning rate of 0.001** for 5 epochs yielded an accuracy of 90%.
-
-#### InceptionV2:
-
-- The **InceptionV2** model was initialized with pre-trained ImageNet weights. Only the Dense layers were fine-tuned. Training the model with an **Adam optimizer with learning rate of 0.001** for **5 epochs** yielded an **Accuracy of 88.92%.**
-
-#### EfficientNetB3:
-
-- The **EfficientNetB3** model was initialized with pre-trained ImageNet weights and all the layers were fine-tuned. Training the model with an **Adam optimizer with learning rate of 0.001** for **5 epochs** yielded an **Accuracy of 86.72%**
-
-| Model       | Accuracy    | 
-| :---        |    :----:   |  
-| Baseline CNN    | 90%      |
-| Mobilenetv2     | 99%      | 
-| InceptionV2     | 88%      |

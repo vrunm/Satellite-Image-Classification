@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [map-places]
-    paths: [app.py, places.py, e2e_test.py, satellite.py, geocode.py, e2e_test.py, requirements.txt, .github/workflows/map-e2e.yml]
+    paths: [app.py, "satapp/landcover/**", tests/e2e_check.py, requirements.txt, .github/workflows/map-e2e.yml]
 
 jobs:
   browser:
@@ -19,7 +19,7 @@ jobs:
       - run: |
           streamlit run app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
           timeout 60 sh -c 'until curl -sf http://localhost:8501/_stcore/health; do sleep 1; done'
-          python e2e_test.py
+          python tests/e2e_check.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:

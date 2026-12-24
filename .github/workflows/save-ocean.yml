@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ocean-saved]
-    paths: [currents.py, training/save_ocean.py, .github/workflows/save-ocean.yml]
+    paths: [satapp/ocean/currents.py, training/save_ocean.py, .github/workflows/save-ocean.yml]
 
 permissions:
   contents: write

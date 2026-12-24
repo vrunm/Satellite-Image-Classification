@@ -10,8 +10,8 @@ import numpy as np
 import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import currents  # noqa: E402
-from regions import BOXES  # noqa: E402
+from satapp.ocean import currents  # noqa: E402
+from satapp.regions import BOXES  # noqa: E402
 
 
 def save(out, name, fetch, keys, field):

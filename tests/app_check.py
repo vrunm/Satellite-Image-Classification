@@ -3,10 +3,10 @@ import pathlib
 
 from streamlit.testing.v1 import AppTest
 
-import places
-from landcover import LABELS
+from satapp.landcover import places
+from satapp.landcover.classes import LABELS
 
-app = AppTest.from_file("app.py", default_timeout=600).run()
+app = AppTest.from_file(str(pathlib.Path(__file__).resolve().parents[1] / "app.py"), default_timeout=600).run()
 assert not app.exception, app.exception
 
 found = places.load()  # live download, so a changed or missing file fails here

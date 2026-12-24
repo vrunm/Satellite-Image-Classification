@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from landcover import to_array
-from satellite import normalise_longitude
+from satapp.landcover.classes import to_array
+from satapp.landcover.satellite import normalise_longitude
 
 
 @pytest.mark.parametrize("mode", ["RGB", "CMYK", "RGBA", "L"])

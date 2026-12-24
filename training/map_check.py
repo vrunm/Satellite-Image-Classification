@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from landcover import CLASSES  # noqa: E402
-from satellite import fetch_chip  # noqa: E402
+from satapp.landcover.classes import CLASSES  # noqa: E402
+from satapp.landcover.satellite import fetch_chip  # noqa: E402
 
 # (place, latitude, longitude, acceptable classes)
 PLACES = [
