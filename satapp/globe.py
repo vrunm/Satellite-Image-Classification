@@ -1,7 +1,8 @@
 """The "Live Earth" page: a 3D globe (CesiumJS) with layers that can be switched.
 
 Imagery and fire detections come straight from NASA GIBS to the browser. The
-model and current layers are prepared here and embedded in the page.
+model and current layers are prepared here and embedded in the page. The street
+map is OpenStreetMap, and a click gives a link to Google Street View, which needs no key.
 """
 import base64
 import datetime as dt
@@ -108,10 +109,12 @@ PAGE = """<!doctype html>
     border-radius: 6px; background: rgba(20, 22, 28, 0.82); color: #fff;
     font: 13px/1.7 sans-serif; max-width: 230px; }
   #panel label { display: block; cursor: pointer; }
+  #street { margin-top: 4px; }
+  #street a { color: #8ecbff; }
   #when { font-size: 11px; line-height: 1.4; opacity: 0.8; margin-top: 4px; }
 </style>
 <div id="globe"></div>
-<div id="panel"><div id="switches"></div><div id="when"></div></div>
+<div id="panel"><div id="switches"></div><div id="street"></div><div id="when"></div></div>
 <script>
 window.CESIUM_BASE_URL = "__CESIUM__";
 // Streamlit puts this page in a srcdoc frame, where Cesium takes its own worker names for
@@ -172,6 +175,10 @@ function addSwitch(name, items, on) {
 
 tiles("BlueMarble_ShadedRelief_Bathymetry/default", 8, "jpeg");
 const daily = [tiles("VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/" + data.date, 9, "jpg")];
+// Added here to cover the daily picture and stay under the data layers.
+const streets = [layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", maximumLevel: 19,
+  credit: new Cesium.Credit("© OpenStreetMap contributors", true) }))];
 const speed = pictures(data.speed);
 const risk = pictures(data.risk);
 const clouds = ["GOES-East_ABI", "GOES-West_ABI", "Himawari_AHI"].map(satellite => {
@@ -203,6 +210,7 @@ const arrows = data.arrows.map(([lat, lon, u, v]) => {
 });
 
 addSwitch("Daily satellite picture", daily, true);
+addSwitch("Street map", streets, false);
 addSwitch("Clouds (infrared, latest)", clouds, false);
 addSwitch("Active fires", fires, true);
 addSwitch("Fire risk forecast", risk, true);
@@ -223,6 +231,27 @@ try {
   });
 } catch (error) { console.warn(error); }
 
+// A link, not an embedded view: Google needs an API key to show Street View inside a page.
+const street = document.getElementById("street");
+street.textContent = "For Street View, turn on Street map, zoom in and click a street.";
+viewer.screenSpaceEventHandler.setInputAction(event => {
+  const point = camera.pickEllipsoid(event.position);
+  if (!point) return;
+  if (camera.positionCartographic.height > 10000) {
+    street.textContent = "Zoom in closer, then click for Street View.";
+    return;
+  }
+  const place = Cesium.Cartographic.fromCartesian(point);
+  const link = document.createElement("a");
+  link.href = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="
+    + Cesium.Math.toDegrees(place.latitude).toFixed(6) + ","
+    + Cesium.Math.toDegrees(place.longitude).toFixed(6);
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Open Street View here ↗";
+  street.replaceChildren(link);
+}, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
 const lines = ["Daily picture: " + data.date, "Fires: " + data.fireDays.join(" and ") + " (UTC)"];
 when.innerText = lines.join("\\n");
 fetch(GIBS + "wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/default/"
@@ -242,7 +271,9 @@ def globe_html(date, fire_days, speed, risk, arrows):
 
 
 def globe_page():
-    st.write("Drag to spin the globe and scroll to zoom. Switch layers in the box at its top left.")
+    st.write("Drag to spin the globe and scroll to zoom. Switch layers in the box at its top left. "
+             "For Street View, switch on **Street map**, zoom in and click a street, then follow the "
+             "link in that box.")
     today = dt.datetime.now(dt.timezone.utc).date()
     day = st.date_input("Day for the satellite picture and fires", today - dt.timedelta(days=1),
                         min_value=today - dt.timedelta(days=60), max_value=today)
@@ -269,9 +300,10 @@ def globe_page():
         st.caption(text)
     st.caption(
         "Pictures and fire detections are hours old, not instant. Today's picture has gaps until "
-        "the satellite has passed. Frequent cloud pictures cover the Americas and Asia-Pacific "
+        "the satellite has passed. Street View is not live: it is Google's photos, taken months or "
+        "years ago, and many places have none. Frequent cloud pictures cover the Americas and Asia-Pacific "
         "only, not Europe, Africa or much of India. Fire dots are heat detections, including farm "
         "burns and industry. Not for safety decisions or navigation. Sources: "
         "[NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) "
         "and FIRMS, [Open-Meteo](https://open-meteo.com/) (model currents, non-commercial use), "
-        "NOAA CoastWatch.")
+        "NOAA CoastWatch, [OpenStreetMap](https://www.openstreetmap.org/copyright) (street map).")
