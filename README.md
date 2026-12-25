@@ -39,6 +39,9 @@ Live Earth is a 3D globe built with [CesiumJS](https://cesium.com/platform/cesiu
 | **Fire risk forecast** | The [wildfire models](#wildfire-risk). The switch appears after you turn on the forecast above the globe | Yes |
 | **Live current arrows** | Open-Meteo model currents | Yes |
 | **Current speed map** | NOAA currents from satellite altimetry, or a saved copy | Yes |
+| **Street map** | [OpenStreetMap](https://www.openstreetmap.org/copyright) streets and place names, covering the satellite picture | No |
+
+For street level photos, switch on **Street map**, zoom in, click a street and follow **Open Street View here**. It opens Google Street View in a new tab, with no API key. The photos are not live, and many places have none.
 
 **The layers don't all show the same time.** The date picker goes back up to 60 days (the default is yesterday, UTC) and changes only the satellite picture and the fires. The other layers behave as follows:
 
@@ -54,7 +57,7 @@ Keep these points in mind when you read the globe:
 - Fire dots are heat detections, so they include farm burns and industry. The dots have a fixed size, so they merge when you zoom out and don't show burned area.
 - Arrows are on a sparse grid, every 12° of latitude and 15° of longitude from 60°S to 60°N. Their length is exaggerated, and arrows slower than 0.3 m/s are light blue.
 - The arrows and the speed map can disagree. The arrows come from a numerical model that includes tides, and the speed map is calculated from sea surface height.
-- Unlike Google Earth, the globe has no terrain, buildings, place search or click for details.
+- Unlike Google Earth, the globe has no terrain, 3D buildings or place search, and a click gives only the Street View link.
 
 ## Land cover
 
@@ -146,6 +149,7 @@ Place searches and map clicks use latitude and longitude. The flat maps and the 
 
 | Data | Source | Form | Detail | Time | Coverage |
 |---|---|---|---|---|---|
+| Street map | OpenStreetMap | Raster tiles | Up to zoom level 19 | Current OpenStreetMap data | Global |
 | Satellite picture, clouds | NASA GIBS | Raster tiles | Up to zoom level 9 (picture) and 6 (clouds) | Daily picture, latest clouds | Global picture, clouds from three geostationary satellites |
 | GOFLOW currents | Lenain et al. (2026) | Grid | About 4 km | Hourly, 13 April 2023 (archived) | Gulf Stream |
 | Active fires | NASA GIBS and FIRMS | Raster (WMS) | 375 m detections | Chosen day and next | Global |
@@ -157,7 +161,7 @@ Place searches and map clicks use latitude and longitude. The flat maps and the 
 | Sea temperature anomaly | NOAA OISST v2.1 | Grid | 1° | Latest available | 60°S to 60°N |
 | Place outlines | Natural Earth, OpenStreetMap | Vector | Varies | Static or search time | Global |
 
-Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors.
+Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors, under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Run and deploy
 
