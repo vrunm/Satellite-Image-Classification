@@ -2,17 +2,31 @@
 
 Live app: [Satellite Image Classifier](https://satellite-image-classification-lnuzthlmfe2sfygo3c8fd8.streamlit.app/)
 
-This is a web app for looking at the Earth with public satellite and environmental data. You can turn layers on and off over a 3D globe, classify the land cover at any point you click, view ocean currents, and see modelled wildfire risk. The app started as a satellite image classification project, and the early experiments are at the [end of this page](#early-experiments).
+A web GIS application for exploring public Earth observation data. A 3D globe layers satellite imagery, fire detections, fire risk forecasts and ocean currents. Other pages classify land cover from Sentinel-2 imagery, map ocean conditions and show each model's test results. It started as a satellite image classification project, and the [early experiments](#early-experiments) are at the end of this page.
+
+![The 3D globe with the daily satellite picture, active fires and ocean currents](docs/globe.png)
+
+*The Live Earth page, captured on 26 December 2026.*
+
+## Features
+
+- **3D globe** (CesiumJS) with layers you can switch on and off, and satellite pictures and fire detections for the past 60 days
+- **Street level access:** an OpenStreetMap layer, with a click through to Google Street View
+- **Land cover classification** of a Sentinel-2 image at any point you click, where a clear scene exists
+- **Ocean currents** and sea surface temperature anomaly maps
+- **Wildfire risk:** the modelled chance of a detected fire in the next 7 days, for the published regions
+- **Open data and tested models:** no secrets or API keys needed to run it
 
 ## Short walkthrough
 
 Use these steps to show the app to someone who works with GIS. Pick each page under **Area** in the sidebar. The fire risk forecast takes a minute or two to load, so turn it on before you present.
 
-1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and switch **Clouds (infrared, latest)** on and off. It works like a small Google Earth for environmental layers.
-2. Turn on **Add the fire risk forecast (takes a minute or two)**. You can then view fire risk and fire detections together. It isn't a test of the forecast, because they cover different dates (step 5 does that comparison).
-3. Open **Map**, search for "Black Forest", and click a wooded area. The app downloads a Sentinel-2 image of the 640 m square around your click and names its land cover.
-4. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. **Regional maps** also shows currents worked out from sea surface height.
-5. Open **Wildfire risk**, choose **Past weeks**, and switch on **Show where satellites then detected fire (blue)** to compare a prediction with what happened.
+1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and and switch **Clouds (infrared, latest)** on and off.
+2. Turn on **Add the fire risk forecast (takes a minute or two)**. You can then view fire risk and fire detections together. It isn't a test of the forecast, because they cover different dates (step 6 does that comparison).
+3. For street level, switch on **Street map**, **Current speed map** off and **Fire risk forecast** off, then zoom in until a city's streets show. Click a street and follow **Open Street View here**.
+4. Open **Map**, search for "Black Forest", and click a wooded area. The app downloads a Sentinel-2 image of the 640 m square around your click and names its land cover.
+5. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. **Regional maps** also shows currents worked out from sea surface height.
+6. Open **Wildfire risk**, choose **Past weeks**, and switch on **Show where satellites then detected fire (blue)** to compare a prediction with what happened.
 
 A short way to explain it is "public Earth observation data in a browser, with machine learning models for land cover and fire risk, and each model's test results shown in the app".
 
@@ -39,6 +53,9 @@ Live Earth is a 3D globe built with [CesiumJS](https://cesium.com/platform/cesiu
 | **Fire risk forecast** | The [wildfire models](#wildfire-risk). The switch appears after you turn on the forecast above the globe | Yes |
 | **Live current arrows** | Open-Meteo model currents | Yes |
 | **Current speed map** | NOAA AOML currents from satellite altimetry, or a saved copy | Yes |
+| **Street map** | [OpenStreetMap](https://www.openstreetmap.org/copyright) streets and place names, covering the satellite picture | No |
+
+For street level photos, switch on **Street map**, zoom in, click a street and follow **Open Street View here**. It opens Google Street View in a new tab, with no API key. The photos are not live, and many places have none.
 
 **The layers don't all show the same time.** The date picker goes back up to 60 days (the default is yesterday, UTC) and changes only the satellite picture and the fires. The other layers behave as follows:
 
@@ -54,7 +71,7 @@ Keep these points in mind when you read the globe:
 - Fire dots are heat detections, so they include farm burns and industry. The dots have a fixed size, so they merge when you zoom out and don't show burned area.
 - Arrows are on a sparse grid, every 12° of latitude and 15° of longitude from 60°S to 60°N. Their length is exaggerated, and arrows slower than 0.3 m/s are light blue.
 - The arrows and the speed map can disagree. The arrows come from a numerical model that includes tides, and the speed map is calculated from sea surface height.
-- Unlike Google Earth, the globe has no terrain, buildings, place search or click for details.
+- Unlike Google Earth, the globe has no terrain, 3D buildings or place search, and a click gives only the Street View link.
 
 ## Land cover
 
@@ -140,12 +157,13 @@ The other models use [NASA POWER](https://power.larc.nasa.gov/) weather and soil
 
 Antarctica and Greenland have no model. The margins over the usual rate are small, and many detections are farm or savanna burning.
 
-## Data reference for GIS users
+## Data reference
 
 Place searches and map clicks use latitude and longitude. The flat maps and the NASA tiles are in Web Mercator (EPSG:3857). The app draws its own current and fire grids from latitude and longitude bounds. It doesn't export layers as files.
 
 | Data | Source | Form | Detail | Time | Coverage |
 |---|---|---|---|---|---|
+| Street map | OpenStreetMap | Raster tiles | Up to zoom level 19 | Current OpenStreetMap data | Global |
 | Satellite picture, clouds | NASA GIBS | Raster tiles | Up to zoom level 9 (picture) and 6 (clouds) | Daily picture, latest clouds | Global picture, clouds from three geostationary satellites |
 | GOFLOW currents | Lenain et al. (2026) | Grid | About 4 km | Hourly, 13 April 2023 (archived) | Gulf Stream |
 | Active fires | NASA GIBS and FIRMS | Raster (WMS) | 375 m detections | Chosen day and next | Global |
@@ -157,7 +175,7 @@ Place searches and map clicks use latitude and longitude. The flat maps and the 
 | Sea temperature anomaly | NOAA Coral Reef Watch via PacIOOS | Grid | 1° | Latest available | 60°S to 60°N |
 | Place outlines | Natural Earth, OpenStreetMap | Vector | Varies | Static or search time | Global |
 
-Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors.
+Imagery contains modified Copernicus Sentinel data. Place search uses OpenStreetMap Nominatim under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) (at most one request per second, light use only). Map tiles are © OpenStreetMap contributors, under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Run and deploy
 
