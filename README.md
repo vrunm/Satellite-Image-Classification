@@ -21,9 +21,9 @@ A web GIS application for exploring public Earth observation data. A 3D globe la
 
 Use these steps to show the app to someone who works with GIS. Pick each page under **Area** in the sidebar. The fire risk forecast takes a minute or two to load, so turn it on before you present.
 
-1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and and switch **Clouds (infrared, latest)** on and off.
+1. Open **Live Earth**. Drag to spin the globe, scroll to zoom, and switch **Clouds (infrared, latest)** on and off.
 2. Turn on **Add the fire risk forecast (takes a minute or two)**. You can then view fire risk and fire detections together. It isn't a test of the forecast, because they cover different dates (step 6 does that comparison).
-3. For street level, switch on **Street map**, **Current speed map** off and **Fire risk forecast** off, then zoom in until a city's streets show. Click a street and follow **Open Street View here**.
+3. For street level, go back to **Live Earth**, switch on **Street map**, switch off **Current speed map** and **Fire risk forecast**, then zoom in until a city's streets show. Click a street and follow **Open Street View here**.
 4. Open **Map**, search for "Black Forest", and click a wooded area. The app downloads a Sentinel-2 image of the 640 m square around your click and names its land cover.
 5. Open **Ocean currents**, choose **Live currents**, and click the sea to see the speed and direction of the current there. **Regional maps** also shows currents worked out from sea surface height.
 6. Open **Wildfire risk**, choose **Past weeks**, and switch on **Show where satellites then detected fire (blue)** to compare a prediction with what happened.
